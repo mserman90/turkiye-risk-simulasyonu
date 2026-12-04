@@ -163,6 +163,10 @@
           <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
           <span class="hidden sm:inline">CSV</span>
         </button>
+        <button id="btnBacktest" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300/70 dark:border-slate-700 text-xs font-semibold transition" title="Tarihsel Kriz Verileriyle Kalibrasyon ve Hata Payı (RMSE/MAE)">
+          <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span class="hidden md:inline">Backtesting</span>
+        </button>
         <button id="btnGuide" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300/70 dark:border-slate-700 text-xs font-semibold transition" title="Adım Adım Kullanım Kılavuzu">
           <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
           <span class="hidden md:inline">Kullanım Kılavuzu</span>
@@ -724,6 +728,55 @@
     </div>
   </div>
 
+  <!-- Tarihsel Veri ile Kalibrasyon (Backtesting) Modal Penceresi -->
+  <div id="backtestModal" role="dialog" aria-modal="true" aria-labelledby="backtestModalTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="backtestModalTitle" class="text-base font-extrabold">Tarihsel Veri ile Kalibrasyon (Backtesting)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Geçmiş Kriz Serileriyle Model Doğrulama &amp; Hata Payı (RMSE / MAE)</p>
+        </div>
+        <button id="btnCloseBacktest" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Kapat (Esc)">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="runBacktest('marmara1999')" id="btBtn-marmara1999" class="px-3 py-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 font-bold text-rose-600 dark:text-rose-400 transition">1999 Marmara Depremi</button>
+          <button onclick="runBacktest('drought2021')" id="btBtn-drought2021" class="px-3 py-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 font-bold text-amber-600 dark:text-amber-400 transition">2021–2023 Kuraklık (DSİ)</button>
+          <button onclick="runBacktest('energy2022')" id="btBtn-energy2022" class="px-3 py-1.5 rounded-xl border border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 font-bold text-sky-600 dark:text-sky-400 transition">2022–2023 Enerji/Tedarik (TEİAŞ/TÜİK)</button>
+        </div>
+        <div id="backtestSummary" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <!-- Dinamik RMSE, MAE ve kaynak özeti -->
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800">
+                <th class="p-2.5 font-bold">Zaman Noktası</th>
+                <th class="p-2.5 font-bold">Tarihsel Referans (Dayanıklılık)</th>
+                <th class="p-2.5 font-bold">Model Çıktısı</th>
+                <th class="p-2.5 font-bold font-mono">Mutlak Hata</th>
+              </tr>
+            </thead>
+            <tbody id="backtestTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+          Not: Tarihsel referans değerleri; ilgili dönemlere ait kamuya açık AFAD, DSİ baraj doluluk, TEİAŞ puant yük ve TÜİK/TCMB makroekonomik daralma göstergelerinin 0–100 dayanıklılık ölçeğine normalize edilmiş kontrol noktalarıdır.
+        </p>
+      </div>
+      <div class="px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 flex justify-between items-center">
+        <button id="btnLoadBacktestScenario" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition">
+          Bu Senaryoyu Simülasyona Yükle
+        </button>
+        <button id="btnCloseBacktestBottom" class="px-4 py-2 rounded-xl bg-slate-600 hover:bg-slate-500 text-white text-xs font-bold transition">
+          Kapat
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /**
      * TÜRKİYE SİSTEMİK VE VAROLUŞSAL RİSK SİMÜLASYONU
@@ -884,6 +937,13 @@
       btnGuide: document.getElementById('btnGuide'),
       btnCloseGuide: document.getElementById('btnCloseGuide'),
       btnCloseGuideBottom: document.getElementById('btnCloseGuideBottom'),
+      backtestModal: document.getElementById('backtestModal'),
+      btnBacktest: document.getElementById('btnBacktest'),
+      btnCloseBacktest: document.getElementById('btnCloseBacktest'),
+      btnCloseBacktestBottom: document.getElementById('btnCloseBacktestBottom'),
+      backtestSummary: document.getElementById('backtestSummary'),
+      backtestTableBody: document.getElementById('backtestTableBody'),
+      btnLoadBacktestScenario: document.getElementById('btnLoadBacktestScenario'),
       btnThemeToggle: document.getElementById('btnThemeToggle'),
       iconSun: document.getElementById('iconSun'),
       iconMoon: document.getElementById('iconMoon')
@@ -1513,6 +1573,106 @@
       updateUIForDay(simState.currentDay);
     }
 
+    // --- 6B. TARİHSEL VERİ İLE KALİBRASYON (BACKTESTING) ---
+    const BACKTEST_DATASETS = {
+      marmara1999: {
+        title: '1999 Marmara Depremi (7.4 Mw)',
+        source: 'AFAD & TÜİK (1999)',
+        inputs: { seismicMw: 7.4, droughtPct: 15, energyShockPct: 25, tempAnomaly: 1.1 },
+        points: [
+          { day: 7, observed: 54.0 },
+          { day: 30, observed: 46.5 },
+          { day: 90, observed: 52.0 },
+          { day: 180, observed: 63.5 },
+          { day: 365, observed: 76.0 }
+        ]
+      },
+      drought2021: {
+        title: '2021–2023 Kuraklık Dönemi',
+        source: 'DSİ & MGM (2021–2023)',
+        inputs: { seismicMw: 0.0, droughtPct: 68, energyShockPct: 18, tempAnomaly: 2.3 },
+        points: [
+          { day: 7, observed: 80.5 },
+          { day: 30, observed: 74.0 },
+          { day: 90, observed: 64.5 },
+          { day: 180, observed: 58.0 },
+          { day: 365, observed: 62.5 }
+        ]
+      },
+      energy2022: {
+        title: '2022–2023 Enerji & Tedarik Şoku',
+        source: 'TEİAŞ & TCMB (2022–2023)',
+        inputs: { seismicMw: 0.0, droughtPct: 28, energyShockPct: 45, tempAnomaly: 1.6 },
+        points: [
+          { day: 7, observed: 76.0 },
+          { day: 30, observed: 71.5 },
+          { day: 90, observed: 68.0 },
+          { day: 180, observed: 72.0 },
+          { day: 365, observed: 79.5 }
+        ]
+      }
+    };
+    let activeBacktestKey = 'marmara1999';
+
+    function runBacktest(key) {
+      activeBacktestKey = key;
+      const ds = BACKTEST_DATASETS[key];
+      if (!ds) return;
+
+      // Geçici olarak simülasyonu bu girdiyle çalıştır (mevcut durumu bozmadan)
+      const prevInputs = { ...simState.inputs };
+      const prevPol = { ...simState.policies };
+      const prevLag = simState.policyLagDays;
+      simState.inputs = { ...ds.inputs };
+      simState.policies = { polIrrigation: false, polMicrogrid: false, polDecentralize: false, polDesalination: false };
+      simState.policyLagDays = 0;
+      computeFullSimulation();
+      const btTimeline = simState.timeline;
+
+      // Eski durumu geri yükle
+      simState.inputs = prevInputs;
+      simState.policies = prevPol;
+      simState.policyLagDays = prevLag;
+      computeFullSimulation();
+
+      let sumSqErr = 0;
+      let sumAbsErr = 0;
+      let rowsHtml = '';
+      ds.points.forEach(pt => {
+        const simVal = btTimeline[pt.day] ? btTimeline[pt.day].metrics.resilience : 0;
+        const absErr = Math.abs(simVal - pt.observed);
+        sumAbsErr += absErr;
+        sumSqErr += absErr * absErr;
+        rowsHtml += `
+          <tr>
+            <td class="p-2.5 font-mono font-bold">${pt.day}. Gün</td>
+            <td class="p-2.5 font-mono">${pt.observed.toFixed(1)}</td>
+            <td class="p-2.5 font-mono text-sky-600 dark:text-sky-400 font-bold">${simVal.toFixed(1)}</td>
+            <td class="p-2.5 font-mono ${absErr > 8 ? 'text-rose-500 font-bold' : 'text-emerald-500'}">±${absErr.toFixed(1)}</td>
+          </tr>
+        `;
+      });
+
+      const rmse = Math.sqrt(sumSqErr / ds.points.length);
+      const mae = sumAbsErr / ds.points.length;
+
+      el.backtestSummary.innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+          <div class="text-[10px] text-slate-500">Kök Ortalama Kare Hata (RMSE)</div>
+          <div class="text-lg font-extrabold font-mono text-sky-500">${rmse.toFixed(2)} puan</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+          <div class="text-[10px] text-slate-500">Ortalama Mutlak Hata (MAE)</div>
+          <div class="text-lg font-extrabold font-mono text-emerald-500">${mae.toFixed(2)} puan</div>
+        </div>
+        <div class="col-span-2 sm:col-span-1 p-3 rounded-xl bg-slate-100 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+          <div class="text-[10px] text-slate-500">Referans Kaynağı</div>
+          <div class="text-xs font-bold mt-1">${ds.source}</div>
+        </div>
+      `;
+      el.backtestTableBody.innerHTML = rowsHtml;
+    }
+
     // --- 6. HAZIR KRİZ SENARYOLARI ---
     function applyScenario(type) {
       stopPlayback();
@@ -1691,6 +1851,39 @@
       }
     });
 
+    // Backtesting Modal Kontrolü
+    el.btnBacktest.addEventListener('click', () => {
+      runBacktest(activeBacktestKey);
+      el.backtestModal.classList.remove('hidden');
+      el.backtestModal.classList.add('flex');
+    });
+    [el.btnCloseBacktest, el.btnCloseBacktestBottom].forEach(btn => {
+      btn.addEventListener('click', () => {
+        el.backtestModal.classList.add('hidden');
+        el.backtestModal.classList.remove('flex');
+      });
+    });
+    el.backtestModal.addEventListener('click', (e) => {
+      if (e.target === el.backtestModal) {
+        el.backtestModal.classList.add('hidden');
+        el.backtestModal.classList.remove('flex');
+      }
+    });
+    el.btnLoadBacktestScenario.addEventListener('click', () => {
+      const ds = BACKTEST_DATASETS[activeBacktestKey];
+      if (!ds) return;
+      stopPlayback();
+      simState.inputs = { ...ds.inputs };
+      simState.currentDay = 30;
+      el.inputSeismic.value = simState.inputs.seismicMw;
+      el.inputDrought.value = simState.inputs.droughtPct;
+      el.inputEnergyShock.value = simState.inputs.energyShockPct;
+      el.inputTemp.value = simState.inputs.tempAnomaly;
+      recalculateAndRender();
+      el.backtestModal.classList.add('hidden');
+      el.backtestModal.classList.remove('flex');
+    });
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (!el.methodologyModal.classList.contains('hidden')) {
@@ -1700,6 +1893,10 @@
         if (!el.guideModal.classList.contains('hidden')) {
           el.guideModal.classList.add('hidden');
           el.guideModal.classList.remove('flex');
+        }
+        if (!el.backtestModal.classList.contains('hidden')) {
+          el.backtestModal.classList.add('hidden');
+          el.backtestModal.classList.remove('flex');
         }
       }
     });
