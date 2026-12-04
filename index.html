@@ -1847,13 +1847,16 @@
       el.iconPause.classList.remove('hidden');
       el.txtPlayPause.textContent = 'Duraklat';
 
+      const intervalMs = simState.playSpeed < 1 ? Math.round(65 / simState.playSpeed) : 65;
+      const stepDays = simState.playSpeed < 1 ? 1 : simState.playSpeed;
+
       simState.playTimer = setInterval(() => {
         if (simState.currentDay >= 365) {
           stopPlayback();
           return;
         }
-        updateUIForDay(Math.min(365, simState.currentDay + simState.playSpeed));
-      }, 65);
+        updateUIForDay(Math.min(365, simState.currentDay + stepDays));
+      }, intervalMs);
     }
 
     function stopPlayback() {
@@ -1881,10 +1884,14 @@
     });
 
     el.btnSpeed.addEventListener('click', () => {
-      const speeds = [1, 2, 5];
+      const speeds = [0.25, 0.5, 1, 2, 5];
       const nextIdx = (speeds.indexOf(simState.playSpeed) + 1) % speeds.length;
       simState.playSpeed = speeds[nextIdx];
       el.btnSpeed.textContent = `${simState.playSpeed}x`;
+      if (simState.isPlaying) {
+        stopPlayback();
+        startPlayback();
+      }
     });
 
     el.btnExportCsv.addEventListener('click', () => {
