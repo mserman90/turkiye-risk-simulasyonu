@@ -96,8 +96,11 @@ Deterministik temel yörüngeye ek olarak, kaskat ağırlıkları ve toparlanma 
 ## 7. Kaynakça
 
 - Afet ve Acil Durum Yönetimi Başkanlığı. (2018). *Türkiye deprem tehlike haritası*. T.C. İçişleri Bakanlığı.
+- Basel Committee on Banking Supervision. (2011). *Basel III: A global regulatory framework for more resilient banks and banking systems*. Bank for International Settlements.
+- Haimes, Y. Y., & Jiang, P. (2001). Leontief-based model of risk in complex interconnected infrastructures. *Journal of Infrastructure Systems*, *7*(1), 1–12.
 - Intergovernmental Panel on Climate Change. (2021). *Climate change 2021: The physical science basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change*. Cambridge University Press. https://doi.org/10.1017/9781009157896
 - Lenton, T. M., Held, H., Kriegler, E., Hall, J. W., Lucht, W., Rahmstorf, S., & Schellnhuber, H. J. (2008). Tipping elements in the Earth's climate system. *Proceedings of the National Academy of Sciences*, *105*(6), 1786–1793. https://doi.org/10.1073/pnas.0705414105
+- Leontief, W. (1986). *Input-output economics* (2nd ed.). Oxford University Press.
 - Rinaldi, S. M., Peerenboom, J. P., & Kelly, T. K. (2001). Identifying, understanding, and analyzing critical infrastructure interdependencies. *IEEE Control Systems Magazine*, *21*(6), 11–25. https://doi.org/10.1109/37.969131
 - Sterman, J. D. (2000). *Business dynamics: Systems thinking and modeling for a complex world*. Irwin/McGraw-Hill.
 

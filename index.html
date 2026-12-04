@@ -941,6 +941,7 @@
             <li><strong>Fiziksel Süreçler:</strong> Deprem artçıları <em>Omori Yasası</em> $(1.5/(t+1.5))^{0.35\rho}$ ile sönümlenir; enerjide yaz/kış pik talebi, hidrolojide Nisan–Ağustos hasat/sulama yükü ve ayrı bir <em>Dışsal Küresel Şok Katmanı</em> uygulanır.</li>
             <li><strong>OOS Kalibrasyon &amp; Backtesting:</strong> 6 tarihsel kriz serisi (1999 Marmara, 2015 Blackout, 2018 Kur, 2021–2023 Kuraklık, 2022–2023 Enerji, 2023 Kahramanmaraş) veya özel kurumsal CSV ile ilk 90 gün eğitim, &gt;90 gün <em>Out-of-Sample (OOS)</em> test edilerek parametreler ($\theta, W, \rho$) ve P10–P90 bandı kalibre edilir.</li>
             <li><strong>Bayesci Canlı Veri &amp; 81 İl Haritası:</strong> USGS Sismik, Open-Meteo İklim/AQI ve USD/TRY kuru <em>Prior → Posterior</em> olarak modele işlenir; çıktılar 81 ilin maruziyet ağırlıklı (<em>Hazard × Exposure</em>) haritasında gösterilir.</li>
+            <li><strong>Yöntemsel Sınırlılıklar:</strong> Tarayıcı içi model 5 makro düğüm ve 5 sektörlü sabit teknik katsayılar matrisi ($A$) soyutlaması kullanır; tam sektör çözünürlüğü için sunucu taraflı <code>calibration_mcmc.py</code> (64×64 Leontief + MCMC) modülü önerilir.</li>
           </ul>
         </div>
 
@@ -948,8 +949,11 @@
           <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1.5">6. Kaynakça</h4>
           <ul class="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-400 pl-4" style="text-indent: -1rem;">
             <li>Afet ve Acil Durum Yönetimi Başkanlığı. (2018). <em>Türkiye deprem tehlike haritası</em>. T.C. İçişleri Bakanlığı.</li>
+            <li>Basel Committee on Banking Supervision. (2011). <em>Basel III: A global regulatory framework for more resilient banks and banking systems</em>. Bank for International Settlements.</li>
+            <li>Haimes, Y. Y., &amp; Jiang, P. (2001). Leontief-based model of risk in complex interconnected infrastructures. <em>Journal of Infrastructure Systems</em>, <em>7</em>(1), 1–12.</li>
             <li>Intergovernmental Panel on Climate Change. (2021). <em>Climate change 2021: The physical science basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change</em>. Cambridge University Press. https://doi.org/10.1017/9781009157896</li>
             <li>Lenton, T. M., Held, H., Kriegler, E., Hall, J. W., Lucht, W., Rahmstorf, S., &amp; Schellnhuber, H. J. (2008). Tipping elements in the Earth's climate system. <em>Proceedings of the National Academy of Sciences</em>, <em>105</em>(6), 1786–1793. https://doi.org/10.1073/pnas.0705414105</li>
+            <li>Leontief, W. (1986). <em>Input-output economics</em> (2nd ed.). Oxford University Press.</li>
             <li>Rinaldi, S. M., Peerenboom, J. P., &amp; Kelly, T. K. (2001). Identifying, understanding, and analyzing critical infrastructure interdependencies. <em>IEEE Control Systems Magazine</em>, <em>21</em>(6), 11–25. https://doi.org/10.1109/37.969131</li>
             <li>Sterman, J. D. (2000). <em>Business dynamics: Systems thinking and modeling for a complex world</em>. Irwin/McGraw-Hill.</li>
           </ul>
