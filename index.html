@@ -296,6 +296,15 @@
           Aşağıdaki yapısal reformları aktifleştirerek kaskat yayılım katsayılarını sönümleyin:
         </p>
 
+        <!-- Müdahale Gecikmesi (Policy Lag) -->
+        <div class="mb-3 p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-850/80 border border-slate-200 dark:border-slate-800 space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <span class="font-semibold text-slate-600 dark:text-slate-300">Müdahale Gecikmesi (Policy Lag)</span>
+            <span id="valPolicyLag" class="font-mono font-bold text-emerald-500">0. Gün (Anında)</span>
+          </div>
+          <input id="inputPolicyLag" type="range" min="0" max="90" step="5" value="0" class="w-full" title="Politikaların krizden kaç gün sonra devreye gireceğini belirler" />
+        </div>
+
         <div class="space-y-2.5 flex-1">
           <!-- Müdahale 1 -->
           <label class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 bg-slate-50/60 dark:bg-slate-850/60 cursor-pointer transition">
@@ -503,6 +512,10 @@
           </div>
           <div class="relative flex-1 min-h-[200px] w-full" id="chartContainer">
             <canvas id="timelineCanvas" class="w-full h-full block rounded-lg"></canvas>
+          </div>
+          <div id="sensitivityBar" class="mt-2 pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-500 dark:text-slate-400">
+            <span>Duyarlılık Analizi: <strong id="topDriverText" class="text-sky-600 dark:text-sky-400">Hesaplanıyor...</strong></span>
+            <span id="earlyWarningBadge" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">ERKEN UYARI: STABİL</span>
           </div>
         </div>
 
@@ -796,6 +809,7 @@
         polDecentralize: false,
         polDesalination: false
       },
+      policyLagDays: 0,
       // Önceden hesaplanmış 366 günlük zaman serisi (0..365)
       timeline: [],
       // Kaskat eşik olayları günlüğü
@@ -829,6 +843,8 @@
       polDecentralize: document.getElementById('polDecentralize'),
       polDesalination: document.getElementById('polDesalination'),
       activePolicyCount: document.getElementById('activePolicyCount'),
+      inputPolicyLag: document.getElementById('inputPolicyLag'),
+      valPolicyLag: document.getElementById('valPolicyLag'),
       // Metrics
       metricResilience: document.getElementById('metricResilience'),
       badgeResilience: document.getElementById('badgeResilience'),
@@ -855,6 +871,8 @@
       // Chart & Logs
       timelineCanvas: document.getElementById('timelineCanvas'),
       chartContainer: document.getElementById('chartContainer'),
+      topDriverText: document.getElementById('topDriverText'),
+      earlyWarningBadge: document.getElementById('earlyWarningBadge'),
       eventLogContainer: document.getElementById('eventLogContainer'),
       logCount: document.getElementById('logCount'),
       // Modal & Theme
@@ -940,7 +958,8 @@
           const sourceStress = S[edge.from];
           // Devrilme eşiği (Tipping point = 25): 25'in üzerindeki stres komşu düğüme taşar
           const excess = Math.max(0, sourceStress - 22);
-          const dampingFactor = pol[edge.policy] ? (1 - edge.damping) : 1.0;
+          const polActive = day >= simState.policyLagDays && pol[edge.policy];
+          const dampingFactor = polActive ? (1 - edge.damping) : 1.0;
           // Günlük transfer oranı (dt ölçekli)
           const transfer = excess * edge.weight * dampingFactor * 0.042;
           edgeFlows[`${edge.from}->${edge.to}`] = Math.min(100, (excess / 78) * edge.weight * dampingFactor * 100);
@@ -1444,6 +1463,38 @@
       renderEventLogs(simState.currentDay);
     }
 
+    // Duyarlılık Analizi ve Erken Uyarı Sinyali
+    function updateSensitivityAndEarlyWarning() {
+      const tl = simState.timeline;
+      if (!tl || tl.length === 0) return;
+
+      // 1. Erken Uyarı: İlk 30 günde dayanıklılık düşüş hızı
+      const r0 = tl[0].metrics.resilience;
+      const r30 = tl[Math.min(30, tl.length - 1)].metrics.resilience;
+      const dropRate = r0 - r30;
+      if (dropRate >= 18) {
+        el.earlyWarningBadge.textContent = `ERKEN UYARI: HIZLI KASKAT (-${dropRate.toFixed(1)} puan / 30g)`;
+        el.earlyWarningBadge.className = 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-500 font-bold';
+      } else if (dropRate >= 8) {
+        el.earlyWarningBadge.textContent = `DİKKAT: YAVAŞLAMA SİNYALİ (-${dropRate.toFixed(1)} puan / 30g)`;
+        el.earlyWarningBadge.className = 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-500 font-bold';
+      } else {
+        el.earlyWarningBadge.textContent = 'ERKEN UYARI: STABİL';
+        el.earlyWarningBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold';
+      }
+
+      // 2. En Kritik Sürücü (Son gün stres ağırlıklarına göre)
+      const last = tl[tl.length - 1].stress;
+      const drivers = [
+        { name: 'Sismik Şok', val: last.seismic * 0.15 },
+        { name: 'İklim & Kuraklık', val: last.climate * 0.15 },
+        { name: 'Enerji & Şebeke', val: last.energy * 0.22 },
+        { name: 'Hidroloji & Tarım', val: last.water * 0.23 },
+        { name: 'Sosyo-Ekonomi', val: last.socio * 0.25 }
+      ].sort((a, b) => b.val - a.val);
+      el.topDriverText.textContent = `${drivers[0].name} (Etki: ${drivers[0].val.toFixed(1)} puan)`;
+    }
+
     // Parametre değiştiğinde simülasyonu baştan hesapla ve mevcut günü güncelle
     function recalculateAndRender() {
       // Etiketleri güncelle
@@ -1455,8 +1506,10 @@
 
       const activePolCount = Object.values(simState.policies).filter(Boolean).length;
       el.activePolicyCount.textContent = `${activePolCount}/4 Aktif`;
+      el.valPolicyLag.textContent = simState.policyLagDays === 0 ? '0. Gün (Anında)' : `${simState.policyLagDays}. Gün`;
 
       computeFullSimulation();
+      updateSensitivityAndEarlyWarning();
       updateUIForDay(simState.currentDay);
     }
 
@@ -1597,6 +1650,10 @@
         simState.policies[key] = e.target.checked;
         recalculateAndRender();
       });
+    });
+    el.inputPolicyLag.addEventListener('input', (e) => {
+      simState.policyLagDays = parseInt(e.target.value, 10);
+      recalculateAndRender();
     });
 
     // Metodoloji Modal Kontrolü
