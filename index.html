@@ -1041,7 +1041,7 @@
         const radius = 44;
         nodesHtml += `
           <g data-node="${node.id}" tabindex="0" role="button" aria-label="${node.label} düğümünü incele"
-             class="cursor-pointer transition-transform duration-200 hover:scale-105 focus:outline-none"
+             class="cursor-pointer focus:outline-none"
              onclick="selectNode('${node.id}')"
              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectNode('${node.id}');}"
              transform="translate(${node.x}, ${node.y})">
