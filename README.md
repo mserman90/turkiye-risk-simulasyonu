@@ -71,12 +71,10 @@ Deterministik temel yörüngeye ek olarak, kaskat ağırlıkları ve toparlanma 
 > **Bu Uygulama Ne İşinize Yarar?**  
 > Deprem, kuraklık, elektrik kesintisi veya pahalılık gibi büyük sorunlar tek başına kalmaz; biri diğerini tetikler. Örneğin büyük bir deprem olursa elektrik kesilir, elektrik kesilince sular akmaz ve iş yerleri durur. Bu uygulama, böyle bir felaket yaşanmadan önce *"Eğer şu olursa, ardından ne olur?"* sorusunu görmenizi ve alınacak önlemlerin zararı ne kadar azaltacağını önceden test etmenizi sağlar.
 
-1. **Hazır Kriz Senaryoları:** Sol üst panelden *Büyük Marmara Kaskadı*, *2035 Kuraklık & Enerji*, *Tam Sistemik Çöküş* veya *Sıfırla* seçenekleriyle önceden tanımlı şok profillerini yükleyebilirsiniz.
-2. **Başlangıç Şok Parametreleri:** Kaydırıcılar (slider) aracılığıyla dışsal şok şiddetlerini bağımsız olarak değiştirebilir, sistemin tepkisini anlık izleyebilirsiniz.
-3. **Stratejik Dayanıklılık Müdahaleleri:** 4 yapısal reformdan birini veya birkaçını aktifleştirerek kaskat yayılım katsayılarının nasıl sönümlendiğini ve P10–P90 bandının nasıl daraldığını gözlemleyebilirsiniz.
-4. **Zaman Çizelgesi ve Hız Kontrolü:** Üst çubuktan simülasyonu **Oynat / Duraklat**, **+1 Gün**, **+7 Gün** adımlarıyla ilerletebilir; **1x / 2x / 5x** düğmesiyle oynatma hızını değiştirebilirsiniz.
-5. **İnteraktif Ağ Haritası:** Herhangi bir düğüme tıklayarak (veya klavyede `Tab` + `Enter` ile seçerek) ağ haritasının hemen altındaki bilgi kutusunda o düğümün stres yükünü ve giden kaskat çıktılarını inceleyebilirsiniz.
-6. **CSV Dışa Aktarma:** Sağ üstteki **CSV** düğmesiyle 365 günlük tüm metrik ve düğüm stres serilerini UTF-8 BOM formatında indirebilirsiniz.
+1. **Hazır Senaryolar & Canlı Veri:** Sol taraftaki *Hazır Kriz Senaryoları*'ndan deprem, kuraklık, ekonomi, siber saldırı veya bölgesel krizlerden birini tek tıkla seçebilirsiniz. İsterseniz **Canlı Veri Çek** düğmesiyle bugünkü gerçek deprem ve hava durumu verilerini yükleyebilir, çubukları kaydırarak kendi senaryonuzu kurabilirsiniz.
+2. **Önlemler & Geç Kalma Etkisi:** 6 farklı önlemden (damla sulama, güneş/batarya, siber savunma, stok yönetimi vb.) istediklerinizi işaretleyip zararı ne kadar azalttığını görebilirsiniz. **Müdahale Gecikmesi** çubuğu ile önlemlerin 30 veya 60 gün geç alınması durumunda nelerin değişeceğini test edebilirsiniz.
+3. **Kayan Olay Şeridi, Grafik & 81 İl Haritası:** Sağdan sola kayan şeritten hangi gün hangi sorunun başladığını, altındaki grafikten 1 yıllık gidişatı ve **81 İl Haritası**'ndan hangi şehirlerin tehlikeye girdiğini izleyebilirsiniz.
+4. **Oynatma, Paylaşım & İndirme:** Üst çubuktaki **Oynat / Devam Et** (veya `Space` tuşu) ile zamanı başlatıp durdurabilir, hızı `0.25x – 5x` arası değiştirebilirsiniz. **Paylaş** düğmesiyle senaryoyu link olarak kopyalayabilir, **CSV** ile verileri indirebilirsiniz.
 
 ---
 
