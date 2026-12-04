@@ -464,9 +464,10 @@
             <!-- Düğümler (Nodes) JavaScript ile dinamik çizilecek -->
             <g id="nodesLayer"></g>
           </svg>
+        </div>
 
-          <!-- Seçili Düğüm Bilgi Kutusu (Overlay) -->
-          <div id="nodeInspector" class="absolute bottom-3 left-3 right-3 sm:right-auto sm:w-80 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-300 dark:border-slate-700 p-3 shadow-xl glass-panel transition-all">
+        <!-- Seçili Düğüm Bilgi Kutusu (Ağ Haritası Altında) -->
+        <div id="nodeInspector" class="mt-3 rounded-xl bg-slate-50/90 dark:bg-slate-850/80 border border-slate-200 dark:border-slate-800 p-3 transition-all">
             <div class="flex items-center justify-between">
               <span id="inspTitle" class="text-xs font-extrabold text-sky-600 dark:text-sky-400">Düğüm Seçin</span>
               <span id="inspRiskBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-bold">RİSK: 0%</span>
@@ -474,9 +475,8 @@
             <p id="inspDesc" class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
               Kaskat yayılım katsayılarını ve anlık stres yükünü görmek için ağ haritasındaki herhangi bir düğüme tıklayın.
             </p>
-            <div id="inspLinks" class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-800 text-[10px] font-mono text-slate-500 dark:text-slate-400 space-y-0.5">
-              <!-- Dinamik bağlantı etkileri -->
-            </div>
+          <div id="inspLinks" class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-800 text-[10px] font-mono text-slate-500 dark:text-slate-400 space-y-0.5">
+            <!-- Dinamik bağlantı etkileri -->
           </div>
         </div>
       </div>
