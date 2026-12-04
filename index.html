@@ -219,6 +219,10 @@
           <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
           <span class="hidden sm:inline">CSV</span>
         </button>
+        <button id="btnExportReport" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300/70 dark:border-slate-700 text-xs font-semibold transition" title="Mevcut senaryo için detaylı HTML/PDF Risk Raporu indir">
+          <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span class="hidden sm:inline">Rapor Al</span>
+        </button>
         <button id="btnExerciseMode" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300/70 dark:border-slate-700 text-xs font-semibold transition" title="CSER Masa Başı Tatbikat Modu (3 Politika Bütçe Kısıtı + Rol Seçimi)">
           <span class="w-2 h-2 rounded-full bg-purple-500"></span>
           <span id="txtExerciseMode" class="hidden md:inline">Tatbikat Modu</span>
@@ -1256,6 +1260,7 @@
       exerciseDebrief: document.getElementById('exerciseDebrief'),
       selectRole: document.getElementById('selectRole'),
       btnExportCsv: document.getElementById('btnExportCsv'),
+      btnExportReport: document.getElementById('btnExportReport'),
       // Inputs
       inputSeismic: document.getElementById('inputSeismic'),
       inputDrought: document.getElementById('inputDrought'),
@@ -2748,6 +2753,46 @@
       const a = document.createElement('a');
       a.href = url;
       a.download = `turkiye_risk_simulasyonu_${simState.currentDay}_gun.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    el.btnExportReport.addEventListener('click', () => {
+      const curPt = simState.timeline[simState.currentDay] || simState.timeline[0];
+      const lastPt = simState.timeline[simState.timeline.length - 1] || curPt;
+      const scenName = el.activeScenarioBadge ? el.activeScenarioBadge.textContent : 'Özel Senaryo';
+      const activePols = Object.keys(simState.policies).filter(k => simState.policies[k]);
+      const eventsHtml = simState.events.filter(ev => ev.day <= simState.currentDay)
+        .map(ev => `<li><strong>${ev.day}. Gün (${ev.severity === 'crit' ? 'KRİTİK' : 'UYARI'}):</strong> ${ev.msg}</li>`).join('') || '<li>Kritik eşik aşılmadı.</li>';
+      const top5Text = el.topRiskProvinces ? el.topRiskProvinces.textContent : '-';
+      const cvarText = (curPt.metrics.resilienceCVaR95 || 0).toFixed(1);
+
+      const reportHtml = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>Risk Simülasyonu Raporu - ${scenName}</title>
+<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:900px;margin:32px auto;padding:0 20px;color:#0f172a;line-height:1.5}h1{font-size:20px;border-bottom:2px solid #0ea5e9;padding-bottom:8px}h2{font-size:15px;margin-top:24px;color:#0369a1}table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}.meta{font-size:12px;color:#475569;margin-bottom:16px}.warn{background:#fff1f2;border:1px solid #fecdd3;padding:12px;border-radius:8px;font-size:12px;margin-top:24px}@media print{.no-print{display:none}}</style></head>
+<body>
+<button class="no-print" onclick="window.print()" style="float:right;padding:8px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold">Yazdır / PDF Kaydet</button>
+<h1>Türkiye Sistemik ve Varoluşsal Risk Simülasyonu — Detaylı Analiz Raporu</h1>
+<div class="meta"><strong>Senaryo:</strong> ${scenName} | <strong>İncelenen Gün:</strong> ${simState.currentDay}. Gün | <strong>Tarih:</strong> ${new Date().toLocaleString('tr-TR')}</div>
+<h2>1. Başlangıç Şok Parametreleri &amp; Politikalar</h2>
+<table><tr><th>Parametre</th><th>Değer</th><th>Politika &amp; Uzman Ayarları</th><th>Durum</th></tr>
+<tr><td>Bölgesel Sismik Şok</td><td>${simState.inputs.seismicMw.toFixed(1)} Mw</td><td>Aktif Politikalar (${activePols.length}/7)</td><td>${activePols.join(', ') || 'Yok'}</td></tr>
+<tr><td>Hidrolojik Kuraklık / Sıcaklık</td><td>%${simState.inputs.droughtPct} / +${simState.inputs.tempAnomaly.toFixed(1)}°C</td><td>Müdahale Gecikmesi (Policy Lag)</td><td>${simState.policyLagDays}. Gün</td></tr>
+<tr><td>Enerji / Siber / Finans / Küresel</td><td>%${simState.inputs.energyShockPct} / %${simState.inputs.cyberShockPct||0} / %${simState.inputs.finShockPct||0} / %${simState.inputs.globalShockPct||0}</td><td>CaSUS/Delphi Uzman Medyanı</td><td>${simState.expertOverlay > 0 ? '+' : ''}${simState.expertOverlay.toFixed(1)} puan</td></tr></table>
+<h2>2. Sistemik Dayanıklılık &amp; CSE Finansal İstikrar Özeti (${simState.currentDay}. Gün vs. 365. Gün)</h2>
+<table><tr><th>Gösterge</th><th>${simState.currentDay}. Gün</th><th>365. Gün Sonu</th><th>CSE / Fiziksel Durum</th></tr>
+<tr><td>Ulusal Dayanıklılık Endeksi</td><td>${curPt.metrics.resilience.toFixed(1)} / 100</td><td>${lastPt.metrics.resilience.toFixed(1)} / 100</td><td>CVaR %95 Kuyruk: ${cvarText} puan</td></tr>
+<tr><td>Gıda &amp; Su Güvenliği / Enerji</td><td>${curPt.metrics.waterFoodSec.toFixed(1)} / ${curPt.metrics.energyCont.toFixed(1)}</td><td>${lastPt.metrics.waterFoodSec.toFixed(1)} / ${lastPt.metrics.energyCont.toFixed(1)}</td><td>Ekonomik Kapasite: ${curPt.metrics.econCap.toFixed(1)}</td></tr>
+<tr><td>İç Göç Baskısı</td><td>%${curPt.metrics.migrationPressure.toFixed(1)}</td><td>%${lastPt.metrics.migrationPressure.toFixed(1)}</td><td>${top5Text}</td></tr>
+<tr><td>CSE Bankacılık (CAR / LCR / NPL)</td><td colspan="3">CAR: ${el.cseCarVal ? el.cseCarVal.textContent : '-'} | LCR: ${el.cseLcrVal ? el.cseLcrVal.textContent : '-'} | NPL: ${el.cseNplVal ? el.cseNplVal.textContent : '-'} (${el.cseStatusBadge ? el.cseStatusBadge.textContent : '-'})</td></tr></table>
+<h2>3. Kaskat Olay &amp; Eşik Günlüğü</h2><ul>${eventsHtml}</ul>
+<div class="warn"><strong>Yasal Uyarı:</strong> Bu rapor yalnızca akademik araştırma, eğitim ve senaryo analizi (what-if) amacıyla üretilmiştir; resmi afet uyarısı veya finansal tavsiye niteliği taşımaz.</div>
+</body></html>`;
+
+      const blob = new Blob([reportHtml], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `turkiye_risk_raporu_${simState.currentDay}_gun.html`;
       a.click();
       URL.revokeObjectURL(url);
     });
