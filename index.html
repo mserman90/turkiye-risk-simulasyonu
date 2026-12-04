@@ -196,6 +196,10 @@
           <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
           <span class="hidden sm:inline">CSV</span>
         </button>
+        <button id="btnExerciseMode" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300/70 dark:border-slate-700 text-xs font-semibold transition" title="CSER Masa Başı Tatbikat Modu (3 Politika Bütçe Kısıtı + Rol Seçimi)">
+          <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+          <span id="txtExerciseMode" class="hidden md:inline">Tatbikat Modu</span>
+        </button>
         <button id="btnBacktest" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300/70 dark:border-slate-700 text-xs font-semibold transition" title="Tarihsel Kriz Verileriyle Kalibrasyon ve Hata Payı (RMSE/MAE)">
           <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
           <span class="hidden md:inline">Backtesting</span>
@@ -394,6 +398,22 @@
         <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">
           Aşağıdaki yapısal reformları aktifleştirerek kaskat yayılım katsayılarını sönümleyin:
         </p>
+
+        <!-- CSER Tatbikat Modu Rol & Bütçe Çubuğu -->
+        <div id="exercisePanel" class="hidden mb-3 p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/30 space-y-1.5 text-[11px]">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-purple-600 dark:text-purple-400">CSER Tatbikatı (Maks. 3 Önlem)</span>
+            <select id="selectRole" class="bg-white dark:bg-slate-900 border border-purple-500/30 rounded-lg px-2 py-0.5 text-[10px] font-bold">
+              <option value="AFAD &amp; Güvenlik">Rol: AFAD &amp; Güvenlik</option>
+              <option value="TCMB &amp; Finans">Rol: TCMB &amp; Finans</option>
+              <option value="Enerji &amp; Altyapı">Rol: Enerji &amp; Altyapı</option>
+              <option value="Tarım &amp; Su">Rol: Tarım &amp; Su</option>
+            </select>
+          </div>
+          <div id="exerciseDebrief" class="text-[10px] font-mono text-slate-600 dark:text-slate-300">
+            Bütçe sınırı aktif: En fazla 3 stratejik müdahale seçebilirsiniz.
+          </div>
+        </div>
 
         <!-- Müdahale Gecikmesi (Policy Lag) -->
         <div class="mb-3 p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-850/80 border border-slate-200 dark:border-slate-800 space-y-1">
@@ -1113,6 +1133,7 @@
       },
       policyLagDays: 0,
       expertOverlay: 0,
+      exerciseMode: false,
       calibration: {
         theta: 22,
         cascadeScale: 1.0,
@@ -1138,6 +1159,11 @@
       btnSpeed: document.getElementById('btnSpeed'),
       btnShareUrl: document.getElementById('btnShareUrl'),
       txtShareUrl: document.getElementById('txtShareUrl'),
+      btnExerciseMode: document.getElementById('btnExerciseMode'),
+      txtExerciseMode: document.getElementById('txtExerciseMode'),
+      exercisePanel: document.getElementById('exercisePanel'),
+      exerciseDebrief: document.getElementById('exerciseDebrief'),
+      selectRole: document.getElementById('selectRole'),
       btnExportCsv: document.getElementById('btnExportCsv'),
       // Inputs
       inputSeismic: document.getElementById('inputSeismic'),
@@ -2028,7 +2054,13 @@
       el.valGlobalShock.textContent = `%${simState.inputs.globalShockPct || 0}`;
 
       const activePolCount = Object.values(simState.policies).filter(Boolean).length;
-      el.activePolicyCount.textContent = `${activePolCount}/7 Aktif`;
+      el.activePolicyCount.textContent = simState.exerciseMode ? `${activePolCount}/3 Bütçe` : `${activePolCount}/7 Aktif`;
+      if (simState.exerciseMode && el.exerciseDebrief && simState.timeline.length > 0) {
+        const lastPt = simState.timeline[simState.timeline.length - 1];
+        const r365 = lastPt.metrics.resilience.toFixed(1);
+        const cvar = (lastPt.metrics.resilienceCVaR95 || 0).toFixed(1);
+        el.exerciseDebrief.textContent = `${el.selectRole.value} • 365.G Dayanıklılık: ${r365} | CVaR %95: ${cvar}`;
+      }
       el.valPolicyLag.textContent = simState.policyLagDays === 0 ? '0. Gün (Anında)' : `${simState.policyLagDays}. Gün`;
 
       computeFullSimulation();
@@ -2510,10 +2542,41 @@
     // Politika Checkbox dinleyicileri
     ['polIrrigation', 'polMicrogrid', 'polDecentralize', 'polDesalination', 'polCyberFin', 'polBorderSupply', 'polInfoTrust'].forEach(key => {
       el[key].addEventListener('change', (e) => {
+        if (simState.exerciseMode && e.target.checked) {
+          const activeCount = Object.values(simState.policies).filter(Boolean).length;
+          if (activeCount >= 3) {
+            e.target.checked = false;
+            el.exerciseDebrief.textContent = 'Bütçe Sınırı: Tatbikat modunda en fazla 3 önlem seçebilirsiniz!';
+            return;
+          }
+        }
         simState.policies[key] = e.target.checked;
         recalculateAndRender();
       });
     });
+
+    el.btnExerciseMode.addEventListener('click', () => {
+      simState.exerciseMode = !simState.exerciseMode;
+      el.exercisePanel.classList.toggle('hidden', !simState.exerciseMode);
+      el.btnExerciseMode.classList.toggle('ring-2', simState.exerciseMode);
+      el.btnExerciseMode.classList.toggle('ring-purple-500', simState.exerciseMode);
+      el.txtExerciseMode.textContent = simState.exerciseMode ? 'Tatbikat: AÇIK' : 'Tatbikat Modu';
+      if (simState.exerciseMode) {
+        // 3'ten fazla seçiliyse fazlasını kapat
+        let kept = 0;
+        Object.keys(simState.policies).forEach(k => {
+          if (simState.policies[k]) {
+            if (kept < 3) kept++;
+            else {
+              simState.policies[k] = false;
+              if (el[k]) el[k].checked = false;
+            }
+          }
+        });
+      }
+      recalculateAndRender();
+    });
+    el.selectRole.addEventListener('change', () => recalculateAndRender());
     el.inputPolicyLag.addEventListener('input', (e) => {
       simState.policyLagDays = parseInt(e.target.value, 10);
       recalculateAndRender();
