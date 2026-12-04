@@ -500,6 +500,50 @@
             <!-- Dinamik bağlantı etkileri -->
           </div>
         </div>
+
+        <!-- Mekânsal (Bölgesel) Ayrıştırma Paneli -->
+        <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-850/80 border border-slate-200 dark:border-slate-800" title="Deprem ve sanayi/liman yoğunluğu odağı">
+            <div class="flex items-center justify-between text-[10px] font-bold">
+              <span>Marmara</span>
+              <span id="regMarmaraVal" class="font-mono text-emerald-500">%0</span>
+            </div>
+            <div class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">Deprem &amp; Sanayi</div>
+            <div class="w-full h-1 bg-slate-200 dark:bg-slate-800 rounded-full mt-1.5 overflow-hidden">
+              <div id="regMarmaraBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-850/80 border border-slate-200 dark:border-slate-800" title="Tarımsal kuraklık ve yeraltı suyu stresi odağı">
+            <div class="flex items-center justify-between text-[10px] font-bold">
+              <span>İç Anadolu</span>
+              <span id="regAnatoliaVal" class="font-mono text-emerald-500">%0</span>
+            </div>
+            <div class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">Tarım &amp; Yeraltı Suyu</div>
+            <div class="w-full h-1 bg-slate-200 dark:bg-slate-800 rounded-full mt-1.5 overflow-hidden">
+              <div id="regAnatoliaBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-850/80 border border-slate-200 dark:border-slate-800" title="Hidroelektrik (HES) ve baraj havzaları odağı">
+            <div class="flex items-center justify-between text-[10px] font-bold">
+              <span>Güneydoğu</span>
+              <span id="regSoutheastVal" class="font-mono text-emerald-500">%0</span>
+            </div>
+            <div class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">HES &amp; Baraj</div>
+            <div class="w-full h-1 bg-slate-200 dark:bg-slate-800 rounded-full mt-1.5 overflow-hidden">
+              <div id="regSoutheastBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-850/80 border border-slate-200 dark:border-slate-800" title="İç göç hedefi metropol altyapı baskısı">
+            <div class="flex items-center justify-between text-[10px] font-bold">
+              <span>Büyükşehirler</span>
+              <span id="regMetroVal" class="font-mono text-emerald-500">%0</span>
+            </div>
+            <div class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">İç Göç Hedefi</div>
+            <div class="w-full h-1 bg-slate-200 dark:bg-slate-800 rounded-full mt-1.5 overflow-hidden">
+              <div id="regMetroBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Alt Bölüm: Zaman Çizelgesi Grafiği (Canvas) & Kaskat Olay Günlüğü -->
@@ -920,6 +964,14 @@
       metricMigration: document.getElementById('metricMigration'),
       estMigrants: document.getElementById('estMigrants'),
       barMigration: document.getElementById('barMigration'),
+      regMarmaraVal: document.getElementById('regMarmaraVal'),
+      regMarmaraBar: document.getElementById('regMarmaraBar'),
+      regAnatoliaVal: document.getElementById('regAnatoliaVal'),
+      regAnatoliaBar: document.getElementById('regAnatoliaBar'),
+      regSoutheastVal: document.getElementById('regSoutheastVal'),
+      regSoutheastBar: document.getElementById('regSoutheastBar'),
+      regMetroVal: document.getElementById('regMetroVal'),
+      regMetroBar: document.getElementById('regMetroBar'),
       // SVG & Inspector
       edgesLayer: document.getElementById('edgesLayer'),
       nodesLayer: document.getElementById('nodesLayer'),
@@ -1512,6 +1564,21 @@
       // Yaklaşık yerinden edilme / göç baskısı (milyon kişi projeksiyonu)
       const estMillions = ((m.migrationPressure / 100) * 14.5).toFixed(1);
       el.estMigrants.textContent = `~${estMillions}M Kişi`;
+
+      // Mekânsal (Bölgesel) Ayrıştırma Güncellemesi
+      const s = dayData.stress;
+      const updateReg = (valEl, barEl, score) => {
+        const clamped = Math.max(0, Math.min(100, score));
+        valEl.textContent = `%${clamped.toFixed(0)}`;
+        barEl.style.width = `${clamped}%`;
+        const colorCls = clamped >= 65 ? 'rose-500' : clamped >= 35 ? 'amber-500' : 'emerald-500';
+        valEl.className = `font-mono text-${colorCls}`;
+        barEl.className = `h-full bg-${colorCls} transition-all duration-300`;
+      };
+      updateReg(el.regMarmaraVal, el.regMarmaraBar, s.seismic * 0.55 + s.socio * 0.30 + s.energy * 0.15);
+      updateReg(el.regAnatoliaVal, el.regAnatoliaBar, s.water * 0.55 + s.climate * 0.35 + s.energy * 0.10);
+      updateReg(el.regSoutheastVal, el.regSoutheastBar, s.climate * 0.45 + s.water * 0.35 + s.energy * 0.20);
+      updateReg(el.regMetroVal, el.regMetroBar, s.socio * 0.50 + s.water * 0.30 + s.energy * 0.20);
     }
 
     // Belirli bir gün için tüm arayüzü senkronize et
