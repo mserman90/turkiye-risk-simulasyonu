@@ -436,6 +436,47 @@
         </div>
       </div>
 
+      <!-- Alt Bölüm: Zaman Çizelgesi Grafiği (Canvas) & Kaskat Olay Günlüğü -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 flex-1">
+
+        <!-- Zaman Serisi Grafiği (7 birim) -->
+        <div class="xl:col-span-7 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-4 shadow-sm flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              365 Günlük Sistemik Evrim Projeksiyonu
+            </h3>
+            <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono">
+              <span class="flex items-center gap-1 text-emerald-500"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Dayanıklılık</span>
+              <span class="flex items-center gap-1 text-sky-500"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Su/Gıda</span>
+              <span class="flex items-center gap-1 text-amber-500"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Enerji</span>
+              <span class="flex items-center gap-1 text-rose-500"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Göç Baskısı</span>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[200px] w-full" id="chartContainer">
+            <canvas id="timelineCanvas" class="w-full h-full block rounded-lg"></canvas>
+          </div>
+          <div id="sensitivityBar" class="mt-2 pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-500 dark:text-slate-400">
+            <span>Duyarlılık Analizi: <strong id="topDriverText" class="text-sky-600 dark:text-sky-400">Hesaplanıyor...</strong></span>
+            <span id="earlyWarningBadge" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">ERKEN UYARI: STABİL</span>
+          </div>
+        </div>
+
+        <!-- Kaskat Olay Günlüğü (5 birim) -->
+        <div class="xl:col-span-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-4 shadow-sm flex flex-col max-h-[290px]">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              Kaskat Olay & Eşik Günlüğü
+            </h3>
+            <span id="logCount" class="text-[10px] font-mono text-slate-400">0 Kayıt</span>
+          </div>
+          <div id="eventLogContainer" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs font-mono">
+            <!-- Dinamik olay kayıtları buraya eklenecek -->
+          </div>
+        </div>
+
+      </div>
+
       <!-- İnteraktif Nedensellik ve Kaskat Ağ Haritası -->
       <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-4 shadow-sm flex flex-col">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -548,47 +589,6 @@
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- Alt Bölüm: Zaman Çizelgesi Grafiği (Canvas) & Kaskat Olay Günlüğü -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 flex-1">
-
-        <!-- Zaman Serisi Grafiği (7 birim) -->
-        <div class="xl:col-span-7 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-4 shadow-sm flex flex-col">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              365 Günlük Sistemik Evrim Projeksiyonu
-            </h3>
-            <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono">
-              <span class="flex items-center gap-1 text-emerald-500"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Dayanıklılık</span>
-              <span class="flex items-center gap-1 text-sky-500"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Su/Gıda</span>
-              <span class="flex items-center gap-1 text-amber-500"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Enerji</span>
-              <span class="flex items-center gap-1 text-rose-500"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Göç Baskısı</span>
-            </div>
-          </div>
-          <div class="relative flex-1 min-h-[200px] w-full" id="chartContainer">
-            <canvas id="timelineCanvas" class="w-full h-full block rounded-lg"></canvas>
-          </div>
-          <div id="sensitivityBar" class="mt-2 pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-500 dark:text-slate-400">
-            <span>Duyarlılık Analizi: <strong id="topDriverText" class="text-sky-600 dark:text-sky-400">Hesaplanıyor...</strong></span>
-            <span id="earlyWarningBadge" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">ERKEN UYARI: STABİL</span>
-          </div>
-        </div>
-
-        <!-- Kaskat Olay Günlüğü (5 birim) -->
-        <div class="xl:col-span-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-4 shadow-sm flex flex-col max-h-[290px]">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-              Kaskat Olay & Eşik Günlüğü
-            </h3>
-            <span id="logCount" class="text-[10px] font-mono text-slate-400">0 Kayıt</span>
-          </div>
-          <div id="eventLogContainer" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs font-mono">
-            <!-- Dinamik olay kayıtları buraya eklenecek -->
-          </div>
-        </div>
-
       </div>
 
     </section>
