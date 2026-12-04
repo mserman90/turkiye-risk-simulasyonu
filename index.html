@@ -2067,20 +2067,22 @@
       recalculateAndRender();
     }
 
-    // --- 6C. CANLI VERİ / API ENTEGRASYONU (USGS + Open-Meteo) ---
+    // --- 6C. CANLI VERİ / API ENTEGRASYONU (USGS + Open-Meteo + Kur + Hava Kalitesi) ---
     async function fetchLiveData() {
       el.btnFetchLive.disabled = true;
       el.liveDataStatus.classList.remove('hidden');
-      el.liveDataStatus.textContent = 'Canlı veriler çekiliyor (USGS Sismik & Open-Meteo İklim)...';
+      el.liveDataStatus.textContent = 'Canlı veriler çekiliyor (USGS Sismik, Open-Meteo İklim/AQI, Döviz Kuru)...';
 
       try {
-        const [seismicRes, meteoRes] = await Promise.all([
+        const [seismicRes, meteoRes, fxRes, aqiRes] = await Promise.all([
           fetch('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=39.5&maxlatitude=41.5&minlongitude=26.5&maxlongitude=30.5&limit=10&orderby=time'),
-          fetch('https://api.open-meteo.com/v1/forecast?latitude=41.01&longitude=28.97&current=temperature_2m,precipitation&daily=precipitation_sum&timezone=Europe%2FIstanbul')
+          fetch('https://api.open-meteo.com/v1/forecast?latitude=41.01&longitude=28.97&current=temperature_2m,precipitation&daily=precipitation_sum&timezone=Europe%2FIstanbul'),
+          fetch('https://open.er-api.com/v6/latest/USD').catch(() => null),
+          fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=41.01&longitude=28.97&current=european_aqi').catch(() => null)
         ]);
 
         let maxMw = 0.0;
-        if (seismicRes.ok) {
+        if (seismicRes && seismicRes.ok) {
           const sData = await seismicRes.json();
           const mags = (sData.features || []).map(f => f.properties && f.properties.mag ? f.properties.mag : 0);
           maxMw = mags.length ? Math.max(...mags) : 0.0;
@@ -2088,7 +2090,7 @@
 
         let tempC = 15.0;
         let precip7d = 10.0;
-        if (meteoRes.ok) {
+        if (meteoRes && meteoRes.ok) {
           const mData = await meteoRes.json();
           if (mData.current && typeof mData.current.temperature_2m === 'number') tempC = mData.current.temperature_2m;
           if (mData.daily && Array.isArray(mData.daily.precipitation_sum)) {
@@ -2096,11 +2098,25 @@
           }
         }
 
-        // Fiziksel gözlemleri model girdilerine eşle
+        let usdTry = null;
+        if (fxRes && fxRes.ok) {
+          const fxData = await fxRes.json();
+          if (fxData.rates && typeof fxData.rates.TRY === 'number') usdTry = fxData.rates.TRY;
+        }
+
+        let aqi = null;
+        if (aqiRes && aqiRes.ok) {
+          const aData = await aqiRes.json();
+          if (aData.current && typeof aData.current.european_aqi === 'number') aqi = aData.current.european_aqi;
+        }
+
+        // Fiziksel ve makro gözlemleri model girdilerine eşle
         const estSeismic = maxMw >= 4.0 ? Math.min(7.8, Number(maxMw.toFixed(1))) : 0.0;
         const estDrought = Math.max(5, Math.min(90, Math.round(45 - precip7d * 1.1)));
         const estTempAnom = Math.max(1.0, Math.min(4.5, Number((1.2 + Math.max(0, (tempC - 16) * 0.08)).toFixed(1))));
-        const estEnergy = Math.max(5, Math.min(40, Math.round(5 + (estTempAnom - 1.2) * 8)));
+        const fxStress = usdTry ? Math.min(20, Math.max(0, (usdTry - 30) * 0.6)) : 0;
+        const aqiStress = aqi ? Math.min(10, Math.max(0, (aqi - 40) * 0.1)) : 0;
+        const estEnergy = Math.max(5, Math.min(60, Math.round(5 + (estTempAnom - 1.2) * 8 + fxStress + aqiStress)));
 
         simState.inputs = {
           seismicMw: estSeismic,
@@ -2112,10 +2128,13 @@
         el.inputDrought.value = estDrought;
         el.inputEnergyShock.value = estEnergy;
         el.inputTemp.value = estTempAnom;
+        if (el.activeScenarioBadge) el.activeScenarioBadge.textContent = 'Canlı API Verisi';
         recalculateAndRender();
 
         const timeStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-        el.liveDataStatus.textContent = `Canlı (${timeStr}): Marmara Max ${maxMw.toFixed(1)} Mw • İstanbul ${tempC.toFixed(1)}°C • 7g Yağış ${precip7d.toFixed(1)}mm`;
+        const fxText = usdTry ? ` • USD/TRY ${usdTry.toFixed(2)}` : '';
+        const aqiText = aqi !== null ? ` • AQI ${aqi}` : '';
+        el.liveDataStatus.textContent = `Canlı (${timeStr}): Max ${maxMw.toFixed(1)} Mw • ${tempC.toFixed(1)}°C • 7g Yağış ${precip7d.toFixed(1)}mm${fxText}${aqiText}`;
       } catch (err) {
         el.liveDataStatus.textContent = 'Canlı API erişilemedi (çevrimdışı veya ağ kısıtı). Manuel değerler korunuyor.';
       } finally {
