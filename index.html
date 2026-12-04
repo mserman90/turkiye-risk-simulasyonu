@@ -1493,10 +1493,17 @@
       }
     }
 
-    // Kaskat Olay Günlüğünü Güncelle
+    let lastRenderedEventCount = -1;
+
+    // Kaskat Olay Günlüğünü Güncelle (Zamanla uyumlu akış)
     function renderEventLogs(day) {
       const visibleEvents = simState.events.filter(ev => ev.day <= day);
       el.logCount.textContent = `${visibleEvents.length} Eşik Kaydı`;
+
+      if (visibleEvents.length === lastRenderedEventCount && visibleEvents.length > 0) {
+        return;
+      }
+      lastRenderedEventCount = visibleEvents.length;
 
       if (visibleEvents.length === 0) {
         el.eventLogContainer.innerHTML = `
@@ -1509,12 +1516,13 @@
 
       // En güncel olay en üstte
       const sorted = [...visibleEvents].reverse();
-      el.eventLogContainer.innerHTML = sorted.map(ev => {
+      el.eventLogContainer.innerHTML = sorted.map((ev, idx) => {
         const isCrit = ev.severity === 'crit';
         const borderClass = isCrit ? 'border-rose-500/40 bg-rose-500/10' : 'border-amber-500/40 bg-amber-500/10';
         const badgeClass = isCrit ? 'bg-rose-500 text-white' : 'bg-amber-500 text-slate-950';
+        const highlight = idx === 0 ? 'ring-1 ring-sky-400/50' : '';
         return `
-          <div class="p-2.5 rounded-xl border ${borderClass} transition">
+          <div class="p-2.5 rounded-xl border ${borderClass} ${highlight} transition-all duration-300">
             <div class="flex items-center justify-between mb-1">
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${badgeClass}">${ev.day}. GÜN</span>
               <span class="text-[9px] font-bold ${isCrit ? 'text-rose-500' : 'text-amber-500'}">${isCrit ? 'KRİTİK KASKAT' : 'UYARI EŞİĞİ'}</span>
@@ -1523,6 +1531,7 @@
           </div>
         `;
       }).join('');
+      el.eventLogContainer.scrollTop = 0;
     }
 
     // Üst Metrik Kartlarını Güncelle
