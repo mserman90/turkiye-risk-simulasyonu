@@ -76,6 +76,11 @@ Deterministik temel yörüngeye ek olarak, kaskat ağırlıkları ve toparlanma 
 3. **Kayan Olay Şeridi, Grafik & 81 İl Haritası:** Sağdan sola kayan şeritten hangi gün hangi sorunun başladığını, altındaki grafikten 1 yıllık gidişatı ve **81 İl Haritası**'ndan hangi şehirlerin tehlikeye girdiğini izleyebilirsiniz.
 4. **Oynatma, Paylaşım & İndirme:** Üst çubuktaki **Oynat / Devam Et** (veya `Space` tuşu) ile zamanı başlatıp durdurabilir, hızı `0.25x – 5x` arası değiştirebilirsiniz. **Paylaş** düğmesiyle senaryoyu link olarak kopyalayabilir, **CSV** ile verileri indirebilirsiniz.
 
+### Örnek Kullanım Senaryoları (Adım Adım)
+- **Senaryo A ("Bugün Risk Ne Durumda?"):** *Canlı Veri Çek* düğmesine basın → *Oynat* tuşuna basıp *81 İl Haritası*'ndaki renk değişimlerini izleyin.
+- **Senaryo B ("Önlemler Ne Kadar İşe Yarar?"):** *Büyük Marmara Kaskadı*'nı seçin → *Merkeziyetsiz Mikro Şebekeler* kutucuğunu işaretleyin → *Müdahale Gecikmesi*'ni `30. Gün` yapıp geç kalmanın etkisini grafikte görün.
+- **Senaryo C ("Senaryoyu Paylaş"):** Üstteki *Paylaş* düğmesine tıklayıp kopyalanan linki gönderin veya *CSV* ile tüm verileri indirin.
+
 ---
 
 ## 6. Bilimsel Kapsam ve Sınırlılıklar
