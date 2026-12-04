@@ -605,48 +605,13 @@
           </div>
         </div>
 
-        <!-- Mekânsal (Bölgesel) Ayrıştırma Paneli -->
-        <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div class="p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-850/80 border border-slate-200 dark:border-slate-800" title="Deprem ve sanayi/liman yoğunluğu odağı">
-            <div class="flex items-center justify-between text-[10px] font-bold">
-              <span>Marmara</span>
-              <span id="regMarmaraVal" class="font-mono text-emerald-500">%0</span>
-            </div>
-            <div class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">Deprem &amp; Sanayi</div>
-            <div class="w-full h-1 bg-slate-200 dark:bg-slate-800 rounded-full mt-1.5 overflow-hidden">
-              <div id="regMarmaraBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
-            </div>
+        <!-- 81 İl Mekânsal Risk Haritası -->
+        <div class="mt-3 rounded-xl bg-slate-50/90 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">81 İl Mekânsal Risk Dağılımı</span>
+            <span id="provinceHoverInfo" class="text-[10px] font-mono text-sky-600 dark:text-sky-400">İl üzerine gelerek risk skorunu görün</span>
           </div>
-          <div class="p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-850/80 border border-slate-200 dark:border-slate-800" title="Tarımsal kuraklık ve yeraltı suyu stresi odağı">
-            <div class="flex items-center justify-between text-[10px] font-bold">
-              <span>İç Anadolu</span>
-              <span id="regAnatoliaVal" class="font-mono text-emerald-500">%0</span>
-            </div>
-            <div class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">Tarım &amp; Yeraltı Suyu</div>
-            <div class="w-full h-1 bg-slate-200 dark:bg-slate-800 rounded-full mt-1.5 overflow-hidden">
-              <div id="regAnatoliaBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
-            </div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-850/80 border border-slate-200 dark:border-slate-800" title="Hidroelektrik (HES) ve baraj havzaları odağı">
-            <div class="flex items-center justify-between text-[10px] font-bold">
-              <span>Güneydoğu</span>
-              <span id="regSoutheastVal" class="font-mono text-emerald-500">%0</span>
-            </div>
-            <div class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">HES &amp; Baraj</div>
-            <div class="w-full h-1 bg-slate-200 dark:bg-slate-800 rounded-full mt-1.5 overflow-hidden">
-              <div id="regSoutheastBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
-            </div>
-          </div>
-          <div class="p-2.5 rounded-xl bg-slate-50/90 dark:bg-slate-850/80 border border-slate-200 dark:border-slate-800" title="İç göç hedefi metropol altyapı baskısı">
-            <div class="flex items-center justify-between text-[10px] font-bold">
-              <span>Büyükşehirler</span>
-              <span id="regMetroVal" class="font-mono text-emerald-500">%0</span>
-            </div>
-            <div class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">İç Göç Hedefi</div>
-            <div class="w-full h-1 bg-slate-200 dark:bg-slate-800 rounded-full mt-1.5 overflow-hidden">
-              <div id="regMetroBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
-            </div>
-          </div>
+          <svg id="turkeyProvincesSvg" viewBox="0 0 820 340" class="w-full h-[180px] sm:h-[210px] select-none"></svg>
         </div>
       </div>
 
@@ -1044,14 +1009,8 @@
       metricMigration: document.getElementById('metricMigration'),
       estMigrants: document.getElementById('estMigrants'),
       barMigration: document.getElementById('barMigration'),
-      regMarmaraVal: document.getElementById('regMarmaraVal'),
-      regMarmaraBar: document.getElementById('regMarmaraBar'),
-      regAnatoliaVal: document.getElementById('regAnatoliaVal'),
-      regAnatoliaBar: document.getElementById('regAnatoliaBar'),
-      regSoutheastVal: document.getElementById('regSoutheastVal'),
-      regSoutheastBar: document.getElementById('regSoutheastBar'),
-      regMetroVal: document.getElementById('regMetroVal'),
-      regMetroBar: document.getElementById('regMetroBar'),
+      turkeyProvincesSvg: document.getElementById('turkeyProvincesSvg'),
+      provinceHoverInfo: document.getElementById('provinceHoverInfo'),
       // SVG & Inspector
       edgesLayer: document.getElementById('edgesLayer'),
       nodesLayer: document.getElementById('nodesLayer'),
@@ -1656,20 +1615,71 @@
       const estMillions = ((m.migrationPressure / 100) * 14.5).toFixed(1);
       el.estMigrants.textContent = `~${estMillions}M Kişi`;
 
-      // Mekânsal (Bölgesel) Ayrıştırma Güncellemesi
-      const s = dayData.stress;
-      const updateReg = (valEl, barEl, score) => {
-        const clamped = Math.max(0, Math.min(100, score));
-        valEl.textContent = `%${clamped.toFixed(0)}`;
-        barEl.style.width = `${clamped}%`;
-        const colorCls = clamped >= 65 ? 'rose-500' : clamped >= 35 ? 'amber-500' : 'emerald-500';
-        valEl.className = `font-mono text-${colorCls}`;
-        barEl.className = `h-full bg-${colorCls} transition-all duration-300`;
-      };
-      updateReg(el.regMarmaraVal, el.regMarmaraBar, s.seismic * 0.55 + s.socio * 0.30 + s.energy * 0.15);
-      updateReg(el.regAnatoliaVal, el.regAnatoliaBar, s.water * 0.55 + s.climate * 0.35 + s.energy * 0.10);
-      updateReg(el.regSoutheastVal, el.regSoutheastBar, s.climate * 0.45 + s.water * 0.35 + s.energy * 0.20);
-      updateReg(el.regMetroVal, el.regMetroBar, s.socio * 0.50 + s.water * 0.30 + s.energy * 0.20);
+      // 81 İl Mekânsal Risk Haritası Güncellemesi
+      renderProvincesMap(dayData.stress);
+    }
+
+    // 81 İl Koordinatları [İl, Bölge Kodu (m:Marmara, e:Ege, i:İç Anadolu, a:Akdeniz, k:Karadeniz, d:Doğu, g:Güneydoğu), Boylam, Enlem]
+    const PROVINCES_81 = [
+      ['Adana','a',35.32,37.00],['Adıyaman','g',38.28,37.76],['Afyon','e',30.54,38.76],['Ağrı','d',43.05,39.72],
+      ['Amasya','k',35.83,40.65],['Ankara','i',32.85,39.93],['Antalya','a',30.71,36.89],['Artvin','k',41.82,41.18],
+      ['Aydın','e',27.84,37.85],['Balıkesir','m',27.88,39.65],['Bilecik','m',29.98,40.14],['Bingöl','d',40.50,38.88],
+      ['Bitlis','d',42.11,38.40],['Bolu','k',31.61,40.73],['Burdur','a',30.29,37.72],['Bursa','m',29.06,40.19],
+      ['Çanakkale','m',26.41,40.15],['Çankırı','i',33.61,40.60],['Çorum','k',34.95,40.55],['Denizli','e',29.09,37.77],
+      ['Diyarbakır','g',40.23,37.91],['Edirne','m',26.56,41.68],['Elazığ','d',39.22,38.68],['Erzincan','d',39.49,39.75],
+      ['Erzurum','d',41.27,39.90],['Eskişehir','i',30.52,39.77],['Gaziantep','g',37.38,37.07],['Giresun','k',38.39,40.91],
+      ['Gümüşhane','k',39.48,40.46],['Hakkari','d',43.74,37.57],['Hatay','a',36.16,36.20],['Isparta','a',30.55,37.76],
+      ['Mersin','a',34.64,36.81],['İstanbul','m',28.97,41.01],['İzmir','e',27.14,38.42],['Kars','d',43.09,40.60],
+      ['Kastamonu','k',33.78,41.38],['Kayseri','i',35.48,38.73],['Kırklareli','m',27.22,41.73],['Kırşehir','i',34.17,39.15],
+      ['Kocaeli','m',29.92,40.77],['Konya','i',32.48,37.87],['Kütahya','e',29.98,39.42],['Malatya','d',38.31,38.35],
+      ['Manisa','e',27.43,38.61],['Kahramanmaraş','a',36.94,37.58],['Mardin','g',40.73,37.31],['Muğla','e',28.36,37.21],
+      ['Muş','d',41.49,38.74],['Nevşehir','i',34.71,38.62],['Niğde','i',34.68,37.97],['Ordu','k',37.88,40.98],
+      ['Rize','k',40.52,41.02],['Sakarya','m',30.40,40.76],['Samsun','k',36.33,41.29],['Siirt','g',41.94,37.93],
+      ['Sinop','k',35.15,42.03],['Sivas','i',37.01,39.75],['Tekirdağ','m',27.51,40.98],['Tokat','k',36.55,40.31],
+      ['Trabzon','k',39.72,41.00],['Tunceli','d',39.55,39.11],['Şanlıurfa','g',38.79,37.16],['Uşak','e',29.41,38.68],
+      ['Van','d',43.38,38.49],['Yozgat','i',34.81,39.82],['Zonguldak','k',31.79,41.45],['Aksaray','i',34.03,38.37],
+      ['Bayburt','k',40.22,40.26],['Karaman','i',33.22,37.18],['Kırıkkale','i',33.51,39.85],['Batman','g',41.13,37.88],
+      ['Şırnak','g',42.46,37.52],['Bartın','k',32.34,41.63],['Ardahan','d',42.70,41.11],['Iğdır','d',44.04,39.92],
+      ['Yalova','m',29.28,40.65],['Karabük','k',32.62,41.20],['Kilis','g',37.12,36.72],['Osmaniye','a',36.25,37.07],
+      ['Düzce','k',31.16,40.84]
+    ];
+    let provincesInitialized = false;
+
+    function getProvinceStress(reg, s) {
+      if (reg === 'm') return s.seismic * 0.52 + s.socio * 0.30 + s.energy * 0.18;
+      if (reg === 'e') return s.seismic * 0.40 + s.climate * 0.30 + s.energy * 0.15 + s.socio * 0.15;
+      if (reg === 'i') return s.water * 0.52 + s.climate * 0.33 + s.energy * 0.15;
+      if (reg === 'g') return s.climate * 0.42 + s.water * 0.35 + s.energy * 0.23;
+      if (reg === 'a') return s.climate * 0.40 + s.seismic * 0.30 + s.socio * 0.30;
+      if (reg === 'k') return s.energy * 0.45 + s.socio * 0.35 + s.water * 0.20;
+      return s.seismic * 0.30 + s.energy * 0.35 + s.socio * 0.35;
+    }
+
+    function renderProvincesMap(stress) {
+      if (!el.turkeyProvincesSvg) return;
+      if (!provincesInitialized) {
+        let html = '';
+        PROVINCES_81.forEach(([name, reg, lon, lat], idx) => {
+          const x = ((lon - 25.8) / (44.8 - 25.8)) * 780 + 20;
+          const y = ((42.3 - lat) / (42.3 - 35.8)) * 300 + 20;
+          const isMetro = ['İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Antalya', 'Adana', 'Gaziantep', 'Konya'].includes(name);
+          const r = isMetro ? 9 : 6.5;
+          html += `<g class="cursor-pointer" onmouseenter="document.getElementById('provinceHoverInfo').textContent='${name}: %'+this.dataset.val"><circle data-prov="${idx}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#10b981" stroke="#0f172a" stroke-width="1" opacity="0.9"><title>${name}</title></circle>${isMetro ? `<text x="${x.toFixed(1)}" y="${(y - 11).toFixed(1)}" text-anchor="middle" class="fill-slate-600 dark:fill-slate-300 font-sans text-[8px] font-bold pointer-events-none">${name}</text>` : ''}</g>`;
+        });
+        el.turkeyProvincesSvg.innerHTML = html;
+        provincesInitialized = true;
+      }
+
+      PROVINCES_81.forEach(([name, reg], idx) => {
+        const val = Math.max(0, Math.min(100, getProvinceStress(reg, stress)));
+        const circle = el.turkeyProvincesSvg.querySelector(`[data-prov="${idx}"]`);
+        if (!circle) return;
+        const color = val >= 65 ? '#f43f5e' : val >= 35 ? '#f59e0b' : '#10b981';
+        circle.setAttribute('fill', color);
+        circle.parentElement.dataset.val = val.toFixed(0);
+        const titleEl = circle.querySelector('title');
+        if (titleEl) titleEl.textContent = `${name} • Stres: %${val.toFixed(0)}`;
+      });
     }
 
     // Belirli bir gün için tüm arayüzü senkronize et
