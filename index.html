@@ -1640,7 +1640,7 @@
       outgoing.forEach(e => {
         const targetNode = NODES_META.find(n => n.id === e.to);
         const flow = dayData.edgeFlows[`${e.from}->${e.to}`] || 0;
-        const isDamped = simState.policies[e.policy];
+        const isDamped = simState.currentDay >= simState.policyLagDays && simState.policies[e.policy];
         linksHtml += `
           <div class="flex justify-between items-center">
             <span>→ ${targetNode.label} (${e.label})</span>
@@ -1898,13 +1898,18 @@
     let provincesInitialized = false;
 
     function getProvinceStress(reg, s) {
-      if (reg === 'm') return s.seismic * 0.52 + s.socio * 0.30 + s.energy * 0.18;
-      if (reg === 'e') return s.seismic * 0.40 + s.climate * 0.30 + s.energy * 0.15 + s.socio * 0.15;
+      const g = (simState.inputs.globalShockPct || 0) * 0.12;
+      const pol = simState.policies;
+      const lagOk = simState.currentDay >= simState.policyLagDays;
+      const decDamp = (lagOk && pol.polDecentralize) ? 0.86 : 1.0;
+      const borderDamp = (lagOk && pol.polBorderSupply) ? 0.88 : 1.0;
+      if (reg === 'm') return (s.seismic * 0.50 + s.socio * 0.30 + s.energy * 0.20 + g) * decDamp;
+      if (reg === 'e') return (s.seismic * 0.38 + s.climate * 0.28 + s.energy * 0.17 + s.socio * 0.17 + g * 0.8) * decDamp;
       if (reg === 'i') return s.water * 0.52 + s.climate * 0.33 + s.energy * 0.15;
-      if (reg === 'g') return s.climate * 0.42 + s.water * 0.35 + s.energy * 0.23;
-      if (reg === 'a') return s.climate * 0.40 + s.seismic * 0.30 + s.socio * 0.30;
+      if (reg === 'g') return (s.climate * 0.42 + s.water * 0.35 + s.energy * 0.23) * borderDamp;
+      if (reg === 'a') return (s.climate * 0.38 + s.seismic * 0.30 + s.socio * 0.32 + g * 0.5) * borderDamp;
       if (reg === 'k') return s.energy * 0.45 + s.socio * 0.35 + s.water * 0.20;
-      return s.seismic * 0.30 + s.energy * 0.35 + s.socio * 0.35;
+      return (s.seismic * 0.30 + s.energy * 0.35 + s.socio * 0.35) * borderDamp;
     }
 
     function renderProvincesMap(stress) {
