@@ -85,7 +85,7 @@ Deterministik temel yörüngeye ek olarak, kaskat ağırlıkları ve toparlanma 
 
 ---
 
-## 7. Kaynakça (APA 7. Sürüm)
+## 7. Kaynakça
 
 - Afet ve Acil Durum Yönetimi Başkanlığı. (2018). *Türkiye deprem tehlike haritası*. T.C. İçişleri Bakanlığı.
 - Intergovernmental Panel on Climate Change. (2021). *Climate change 2021: The physical science basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change*. Cambridge University Press. https://doi.org/10.1017/9781009157896

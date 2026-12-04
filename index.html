@@ -646,7 +646,7 @@
             <li><strong>E_i(t):</strong> Dışsal tetikleyici şok (Marmara depremi sismik enerji salınımı, kuraklık indeksi, enerji ithalat kesintisi, sıcaklık anomalisi).</li>
             <li><strong>W_{ji}:</strong> <span class="font-mono">j</span> düğümünden <span class="font-mono">i</span> düğümüne aktarılan kaskat yayılım ağırlık katsayısı.</li>
             <li><strong>θ_j:</strong> Doğrusal olmayan devrilme eşiği (Tipping Point). Bir sistemdeki stres %22 eşiğini aştığında komşu sistemlere kaskat şok transferi başlar.</li>
-            <li><strong>M_{ji}:</strong> Aktifleştirilen stratejik politika müdahalelerinin sönümleme faktörü.</li>
+            <li><strong>M_{ji} (Politika Sönümleme &amp; Gecikme):</strong> 6 stratejik politika müdahalesinin sönümleme faktörü. Müdahaleler <em>Policy Lag</em> (0–90 gün) parametresiyle belirlenen günden itibaren devreye girer.</li>
             <li><strong>ρ_i:</strong> Sistemin doğal kendini onarma ve kurumsal adaptasyon hızı.</li>
           </ul>
         </div>
@@ -737,16 +737,16 @@
         </div>
 
         <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
-          <h4 class="font-bold text-sm text-amber-600 dark:text-amber-400 mb-1">4. Bilimsel Kapsam, Kalibrasyon ve Sınırlılıklar</h4>
+          <h4 class="font-bold text-sm text-amber-600 dark:text-amber-400 mb-1">4. Bilimsel Kapsam, Kalibrasyon ve Mekânsal Çözünürlük</h4>
           <ul class="list-disc pl-5 space-y-1">
-            <li><strong>Kavramsal Kalibrasyon:</strong> Kaskat ağırlık katsayıları (<span class="font-mono">W_{ji}</span>) ve toparlanma hızları; AFAD (2018), IPCC (2021) ve kritik altyapı literatüründeki (Rinaldi vd., 2001; Lenton vd., 2008) nedensellik yönleriyle uyumlu, ancak doğrudan ampirik regresyonla kalibre edilmemiş temsili (stylized) parametrelerdir.</li>
-            <li><strong>Fiziksel Birim Eşlemesi:</strong> 0–100 arası normalize edilmiş stres indeksleri; kartlarda yaklaşık fiziksel göstergelere (Baraj doluluğu %, ~52 GW puant yük üzerinden GW arz açığı, ~%38 azami GSYİH daralma bandı ve ~14.5M Marmara nüfusu üzerinden iç göç baskısı) eşlenmiştir.</li>
-            <li><strong>Kullanım Amacı:</strong> Bu araç kesin bir öngörü motoru değil; politika müdahalelerinin kaskat yayılım üzerindeki göreceli etkisini test eden bir <em>what-if</em> karar destek simülasyonudur.</li>
+            <li><strong>Ampirik Kalibrasyon &amp; Backtesting:</strong> Başlangıç katsayıları AFAD (2018), IPCC (2021) ve kritik altyapı literatürüyle (Rinaldi vd., 2001; Lenton vd., 2008) uyumludur. <em>Backtesting</em> modülü üzerinden 6 tarihsel kriz serisiyle (1999 Marmara, 2015 Blackout, 2018 Kur Şoku, 2021–2023 Kuraklık, 2022–2023 Enerji, 2023 Kahramanmaraş) RMSE/MAE doğrulaması ve otomatik parametre optimizasyonu (<span class="font-mono">θ, W, ρ</span>) yapılabilir.</li>
+            <li><strong>Canlı Veri &amp; 81 İl Haritası:</strong> USGS Sismik ve Open-Meteo İklim API'lerinden canlı başlangıç değerleri çekilebilir; çıktılar 81 ilin coğrafi koordinatlarına ve bölgesel risk profillerine göre haritalanır.</li>
+            <li><strong>Fiziksel Birim Eşlemesi:</strong> 0–100 arası normalize edilmiş stres indeksleri; kartlarda yaklaşık fiziksel göstergelere (Baraj doluluğu %, ~52 GW puant yük üzerinden GW arz açığı, ~%38 azami GSYİH daralma bandı ve ~14.5M nüfus üzerinden iç göç baskısı) eşlenmiştir.</li>
           </ul>
         </div>
 
         <div>
-          <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1.5">5. Kaynakça (APA 7. Sürüm)</h4>
+          <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1.5">5. Kaynakça</h4>
           <ul class="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-400 pl-4" style="text-indent: -1rem;">
             <li>Afet ve Acil Durum Yönetimi Başkanlığı. (2018). <em>Türkiye deprem tehlike haritası</em>. T.C. İçişleri Bakanlığı.</li>
             <li>Intergovernmental Panel on Climate Change. (2021). <em>Climate change 2021: The physical science basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change</em>. Cambridge University Press. https://doi.org/10.1017/9781009157896</li>
