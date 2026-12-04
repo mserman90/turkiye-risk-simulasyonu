@@ -253,11 +253,15 @@
           </button>
         </div>
         <div id="liveDataStatus" class="hidden text-[10px] font-mono px-2.5 py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/25 text-sky-700 dark:text-sky-300"></div>
+        <div class="flex items-center justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100/70 dark:bg-slate-850/70 px-2.5 py-1 rounded-lg">
+          <span>Aktif Senaryo Odağı:</span>
+          <strong id="activeScenarioBadge" class="text-sky-600 dark:text-sky-400">Bazal / Özel</strong>
+        </div>
 
-        <!-- 1. Marmara Depremi Büyüklüğü -->
+        <!-- 1. Bölgesel Sismik Şok Büyüklüğü -->
         <div class="space-y-1.5">
           <div class="flex justify-between text-xs">
-            <span class="font-semibold">Marmara Sismik Şoku (Mw)</span>
+            <span class="font-semibold">Bölgesel Sismik Şok (Mw)</span>
             <span id="valSeismic" class="font-mono font-bold text-rose-500">0.0 Mw (Yok)</span>
           </div>
           <input id="inputSeismic" type="range" min="0" max="7.8" step="0.1" value="0" class="w-full" />
@@ -951,6 +955,7 @@
       inputTemp: document.getElementById('inputTemp'),
       btnFetchLive: document.getElementById('btnFetchLive'),
       liveDataStatus: document.getElementById('liveDataStatus'),
+      activeScenarioBadge: document.getElementById('activeScenarioBadge'),
       valSeismic: document.getElementById('valSeismic'),
       valDrought: document.getElementById('valDrought'),
       valEnergyShock: document.getElementById('valEnergyShock'),
@@ -1771,8 +1776,22 @@
     }
 
     // --- 6. HAZIR KRİZ SENARYOLARI ---
+    const SCENARIO_LABELS = {
+      marmara: 'Büyük Marmara Kaskadı',
+      drought2035: '2035 Kuraklık & Enerji',
+      collapse: 'Tam Sistemik Çöküş',
+      izmir: 'Ege / İzmir Sismik & Isı',
+      anatolia: 'İç Anadolu / Konya',
+      southeast: 'Güneydoğu / Fırat-Dicle',
+      blacksea: 'Karadeniz / Altyapı Şoku',
+      reset: 'Bazal Denge (Normal)'
+    };
+
     function applyScenario(type) {
       stopPlayback();
+      if (el.activeScenarioBadge) {
+        el.activeScenarioBadge.textContent = SCENARIO_LABELS[type] || 'Özel Senaryo';
+      }
       if (type === 'marmara') {
         simState.inputs = { seismicMw: 7.4, droughtPct: 30, energyShockPct: 35, tempAnomaly: 1.8 };
         simState.currentDay = 14;
