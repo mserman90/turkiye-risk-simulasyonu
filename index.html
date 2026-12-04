@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TÜRKİYE SİSTEMİK VE VAROLUŞSAL RİSK SİMÜLASYONU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e32',
+              925: '#0b1120',
+              950: '#060a14',
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Özel kaydırma çubukları ve Glassmorphism iyileştirmeleri */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.2);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.7);
+    }
+
+    .glass-panel {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* SVG Akış Animasyonu */
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -32;
+      }
+    }
+    .flow-line {
+      stroke-dasharray: 8 8;
+      animation: flowDash 1.2s linear infinite;
+    }
+
+    /* Özel Range Slider Stili */
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      margin-top: -6px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      border: 2px solid #ffffff;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 4px;
+      cursor: pointer;
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 999px;
+    }
+    input[type=range]::-moz-range-thumb {
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      border: 2px solid #ffffff;
+    }
+    input[type=range]::-moz-range-track {
+      width: 100%;
+      height: 4px;
+      cursor: pointer;
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
+
+  <!-- Üst Başlık / Komuta Merkezi Çubuğu -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-925/85 glass-panel px-4 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Sol Marka & Başlık -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 text-white shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base md:text-lg font-extrabold tracking-tight uppercase">
+              Türkiye Sistemik & Varoluşsal Risk Simülasyonu
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
+              v2.6 DETERMINİSTİK MOTOR
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Çok Katmanlı Kaskat Kriz Modellemesi (Sismik • İklim • Hidroloji • Enerji • Sosyo-Ekonomi)
+          </p>
+        </div>
+      </div>
+
+      <!-- Orta: Zaman Çizelgesi Kontrolü -->
+      <div class="flex items-center gap-2 bg-slate-200/70 dark:bg-slate-900/90 border border-slate-300/70 dark:border-slate-800 px-3 py-1.5 rounded-xl">
+        <button id="btnPlayPause" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition shadow-sm" title="Simülasyonu Başlat / Duraklat">
+          <svg id="iconPlay" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+          <svg id="iconPause" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+          <span id="txtPlayPause">Oynat</span>
+        </button>
+        <button id="btnStep" class="px-2.5 py-1.5 rounded-lg bg-slate-300/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold transition" title="1 Gün İlerle">
+          +1 Gün
+        </button>
+        <button id="btnStep7" class="hidden md:inline-block px-2.5 py-1.5 rounded-lg bg-slate-300/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold transition" title="7 Gün İlerle">
+          +7 Gün
+        </button>
+        <button id="btnSpeed" class="px-2 py-1.5 rounded-lg bg-slate-300/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-mono font-bold text-sky-600 dark:text-sky-400 transition" title="Oynatma Hızını Değiştir">
+          1x
+        </button>
+        <div class="h-5 w-[1px] bg-slate-300 dark:bg-slate-700 mx-1"></div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Zaman:</span>
+          <span id="dayDisplay" class="font-mono text-sm font-bold text-sky-600 dark:text-sky-400 min-w-[68px]">0. Gün</span>
+        </div>
+        <input id="daySlider" type="range" min="0" max="365" value="0" class="w-24 sm:w-32 md:w-40 accent-sky-500" title="Zaman Çizelgesinde Gezin" />
+      </div>
+
+      <!-- Sağ: CSV İndir, Metodoloji Modal & Tema Seçici -->
+      <div class="flex items-center gap-2">
+        <button id="btnExportCsv" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300/70 dark:border-slate-700 text-xs font-semibold transition" title="365 Günlük Simülasyon Verisini CSV Olarak İndir">
+          <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span class="hidden sm:inline">CSV</span>
+        </button>
+        <button id="btnMethodology" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300/70 dark:border-slate-700 text-xs font-semibold transition">
+          <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Metodoloji & Matris</span>
+        </button>
+        <button id="btnThemeToggle" class="p-2 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300/70 dark:border-slate-700 transition" title="Tema Değiştir (Açık / Koyu)">
+          <!-- Güneş ikonu (Koyu temada görünür) -->
+          <svg id="iconSun" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <!-- Ay ikonu (Açık temada görünür) -->
+          <svg id="iconMoon" class="w-4 h-4 text-slate-700 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana İçerik Izgarası -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- SOL KOLON (4 birim): Kriz Tetikleyicileri & Hazır Senaryolar & Politika Müdahaleleri -->
+    <section class="lg:col-span-4 flex flex-col gap-4">
+
+      <!-- Hazır Kriz Senaryoları -->
+      <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            Hazır Kriz Senaryoları
+          </h2>
+          <span class="text-[11px] font-mono text-slate-400">Tek Tıkla Yükle</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="applyScenario('marmara')" class="p-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-left transition group">
+            <div class="text-xs font-bold text-rose-600 dark:text-rose-400 group-hover:translate-x-0.5 transition-transform">Büyük Marmara Kaskadı</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">7.4 Mw Deprem + Şebeke Kopuşu</div>
+          </button>
+          <button onclick="applyScenario('drought2035')" class="p-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-left transition group">
+            <div class="text-xs font-bold text-amber-600 dark:text-amber-400 group-hover:translate-x-0.5 transition-transform">2035 Kuraklık & Enerji</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">+2.8°C Sıcaklık + %75 Kuraklık</div>
+          </button>
+          <button onclick="applyScenario('collapse')" class="p-2.5 rounded-xl border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-left transition group">
+            <div class="text-xs font-bold text-purple-600 dark:text-purple-400 group-hover:translate-x-0.5 transition-transform">Tam Sistemik Çöküş</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Çoklu Eşzamanlı Varoluşsal Şok</div>
+          </button>
+          <button onclick="applyScenario('reset')" class="p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-left transition group">
+            <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform">Sıfırla / Normal Durum</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Bazal Denge Parametreleri</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Başlangıç Şok Parametreleri (Slider Kontrol Paneli) -->
+      <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-4 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+            Başlangıç Şok Parametreleri
+          </h2>
+          <span class="text-[11px] font-mono text-sky-500">Dışsal Girdiler</span>
+        </div>
+
+        <!-- 1. Marmara Depremi Büyüklüğü -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span class="font-semibold">Marmara Sismik Şoku (Mw)</span>
+            <span id="valSeismic" class="font-mono font-bold text-rose-500">0.0 Mw (Yok)</span>
+          </div>
+          <input id="inputSeismic" type="range" min="0" max="7.8" step="0.1" value="0" class="w-full" />
+          <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+            <span>0.0 (Sakin)</span>
+            <span>6.5 (Orta)</span>
+            <span>7.4+ (Yıkıcı)</span>
+          </div>
+        </div>
+
+        <!-- 2. Kuraklık Şiddeti (%) -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span class="font-semibold">Hidrolojik Kuraklık Şiddeti</span>
+            <span id="valDrought" class="font-mono font-bold text-amber-500">%15</span>
+          </div>
+          <input id="inputDrought" type="range" min="0" max="100" step="1" value="15" class="w-full" />
+          <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+            <span>%0 (Yağışlı)</span>
+            <span>%50 (Şiddetli)</span>
+            <span>%100 (Sıfır Günü)</span>
+          </div>
+        </div>
+
+        <!-- 3. Enerji İthalat / Şebeke Kesintisi (%) -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span class="font-semibold">Enerji Arz / Şebeke Kesintisi</span>
+            <span id="valEnergyShock" class="font-mono font-bold text-yellow-500">%5</span>
+          </div>
+          <input id="inputEnergyShock" type="range" min="0" max="100" step="1" value="5" class="w-full" />
+          <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+            <span>%0 (Tam Arz)</span>
+            <span>%45 (Kısıntı)</span>
+            <span>%100 (Blackout)</span>
+          </div>
+        </div>
+
+        <!-- 4. İklimsel Sıcaklık Artışı (+°C) -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span class="font-semibold">Bölgesel Sıcaklık Anomalisi</span>
+            <span id="valTemp" class="font-mono font-bold text-orange-500">+1.4 °C</span>
+          </div>
+          <input id="inputTemp" type="range" min="1.0" max="4.5" step="0.1" value="1.4" class="w-full" />
+          <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+            <span>+1.0°C</span>
+            <span>+2.5°C</span>
+            <span>+4.5°C (Ekstrem)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stratejik Politika Müdahaleleri (Sönümleyiciler) -->
+      <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-4 shadow-sm flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Stratejik Dayanıklılık Müdahaleleri
+          </h2>
+          <span id="activePolicyCount" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold">0/4 Aktif</span>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">
+          Aşağıdaki yapısal reformları aktifleştirerek kaskat yayılım katsayılarını sönümleyin:
+        </p>
+
+        <div class="space-y-2.5 flex-1">
+          <!-- Müdahale 1 -->
+          <label class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 bg-slate-50/60 dark:bg-slate-850/60 cursor-pointer transition">
+            <input type="checkbox" id="polIrrigation" class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 accent-emerald-500" />
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">Tarımsal Basınçlı Sulama Dönüşümü</span>
+                <span class="text-[10px] font-mono text-emerald-500">-42% Su Kaybı</span>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Kapalı devre damla sulama ile kuraklığın tarımsal çöküşü tetiklemesini zayıflatır.</p>
+            </div>
+          </label>
+
+          <!-- Müdahale 2 -->
+          <label class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 bg-slate-50/60 dark:bg-slate-850/60 cursor-pointer transition">
+            <input type="checkbox" id="polMicrogrid" class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 accent-emerald-500" />
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">Merkeziyetsiz Mikro Şebekeler & Depolama</span>
+                <span class="text-[10px] font-mono text-emerald-500">-45% Şebeke Kırılganlığı</span>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Dağıtık güneş/batarya adacıkları ile deprem ve ithalat kesintilerinde kritik altyapıyı ayakta tutar.</p>
+            </div>
+          </label>
+
+          <!-- Müdahale 3 -->
+          <label class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 bg-slate-50/60 dark:bg-slate-850/60 cursor-pointer transition">
+            <input type="checkbox" id="polDecentralize" class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 accent-emerald-500" />
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">Marmara Sanayi Desantralizasyonu</span>
+                <span class="text-[10px] font-mono text-emerald-500">-50% Tekil Hata Riski</span>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Stratejik üretim, veri merkezi ve lojistik düğümlerini İç Anadolu havzasına dağıtır.</p>
+            </div>
+          </label>
+
+          <!-- Müdahale 4 -->
+          <label class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 bg-slate-50/60 dark:bg-slate-850/60 cursor-pointer transition">
+            <input type="checkbox" id="polDesalination" class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 accent-emerald-500" />
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">Stratejik Su Rezervi & Arıtma Ağı</span>
+                <span class="text-[10px] font-mono text-emerald-500">+35% Hidrolik Tampon</span>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Metropoller için deniz suyu arıtma ve atık su geri kazanım tesislerini devreye alır.</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ORTA & SAĞ KOLON (8 birim): İnteraktif Ağ Haritası + Göstergeler + Zaman Grafiği + Olay Günlüğü -->
+    <section class="lg:col-span-8 flex flex-col gap-4">
+
+      <!-- Üst 5'li Metrik Kartları (Gerçek Zamanlı Sistemik Dayanıklılık Göstergeleri) -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
+        <!-- 1. Ulusal Dayanıklılık Endeksi -->
+        <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-3.5 relative overflow-hidden">
+          <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Ulusal Dayanıklılık</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="metricResilience" class="text-2xl font-extrabold font-mono text-emerald-500">88.4</span>
+            <span id="badgeResilience" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">STABİL</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+            <div id="barResilience" class="h-full bg-emerald-500 transition-all duration-300" style="width: 88.4%"></div>
+          </div>
+        </div>
+
+        <!-- 2. Gıda & Su Güvenliği -->
+        <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-3.5 relative overflow-hidden">
+          <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Gıda & Su Güvenliği</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="metricWaterFood" class="text-2xl font-extrabold font-mono text-sky-500">84.0</span>
+            <span class="text-[10px] font-mono text-slate-400">/100</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+            <div id="barWaterFood" class="h-full bg-sky-500 transition-all duration-300" style="width: 84%"></div>
+          </div>
+        </div>
+
+        <!-- 3. Enerji Arz Sürekliliği -->
+        <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-3.5 relative overflow-hidden">
+          <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Enerji Sürekliliği</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="metricEnergy" class="text-2xl font-extrabold font-mono text-amber-500">91.5</span>
+            <span class="text-[10px] font-mono text-slate-400">/100</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+            <div id="barEnergy" class="h-full bg-amber-500 transition-all duration-300" style="width: 91.5%"></div>
+          </div>
+        </div>
+
+        <!-- 4. Ekonomik Kapasite -->
+        <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-3.5 relative overflow-hidden">
+          <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Ekonomik Kapasite</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="metricEconomy" class="text-2xl font-extrabold font-mono text-indigo-500">89.0</span>
+            <span class="text-[10px] font-mono text-slate-400">/100</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+            <div id="barEconomy" class="h-full bg-indigo-500 transition-all duration-300" style="width: 89%"></div>
+          </div>
+        </div>
+
+        <!-- 5. İç Göç & Sosyal Baskı -->
+        <div class="col-span-2 sm:col-span-1 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-3.5 relative overflow-hidden">
+          <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">İç Göç & Kriz Baskısı</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="metricMigration" class="text-2xl font-extrabold font-mono text-rose-500">12.4%</span>
+            <span id="estMigrants" class="text-[10px] font-mono text-slate-400">~0.4M Kişi</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+            <div id="barMigration" class="h-full bg-rose-500 transition-all duration-300" style="width: 12.4%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- İnteraktif Nedensellik ve Kaskat Ağ Haritası -->
+      <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-4 shadow-sm flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span>
+              İnteraktif Nedensellik ve Kaskat Etkileşim Ağı
+            </h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+              Düğümlerin üzerine tıklayarak detayları inceleyin; ok kalınlığı ve akış hızı kaskat şok transfer şiddetini gösterir.
+            </p>
+          </div>
+          <!-- Lejant -->
+          <div class="flex items-center gap-3 text-[10px] font-mono bg-slate-100 dark:bg-slate-850 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Düşük (&lt;35%)</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Orta (35-65%)</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Kritik (&gt;65%)</span>
+          </div>
+        </div>
+
+        <!-- SVG Ağ Haritası Konteyneri -->
+        <div class="relative w-full h-[360px] sm:h-[400px] rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-slate-200/80 dark:border-slate-800/80 overflow-hidden select-none">
+          <!-- Arka Plan Izgara Deseni -->
+          <svg class="w-full h-full" id="networkSvg" viewBox="0 0 860 420" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <pattern id="gridPattern" width="30" height="30" patternUnits="userSpaceOnUse">
+                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="currentColor" class="text-slate-200 dark:text-slate-800/50" stroke-width="0.7"/>
+              </pattern>
+              <!-- Ok Uçları -->
+              <marker id="arrow-normal" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b" />
+              </marker>
+              <marker id="arrow-warn" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#f59e0b" />
+              </marker>
+              <marker id="arrow-crit" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#f43f5e" />
+              </marker>
+              <!-- Glow Filtresi -->
+              <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            <rect width="100%" height="100%" fill="url(#gridPattern)" />
+
+            <!-- Bağlantı Kenarları (Edges) JavaScript ile dinamik çizilecek -->
+            <g id="edgesLayer"></g>
+
+            <!-- Düğümler (Nodes) JavaScript ile dinamik çizilecek -->
+            <g id="nodesLayer"></g>
+          </svg>
+
+          <!-- Seçili Düğüm Bilgi Kutusu (Overlay) -->
+          <div id="nodeInspector" class="absolute bottom-3 left-3 right-3 sm:right-auto sm:w-80 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-300 dark:border-slate-700 p-3 shadow-xl glass-panel transition-all">
+            <div class="flex items-center justify-between">
+              <span id="inspTitle" class="text-xs font-extrabold text-sky-600 dark:text-sky-400">Düğüm Seçin</span>
+              <span id="inspRiskBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-bold">RİSK: 0%</span>
+            </div>
+            <p id="inspDesc" class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+              Kaskat yayılım katsayılarını ve anlık stres yükünü görmek için ağ haritasındaki herhangi bir düğüme tıklayın.
+            </p>
+            <div id="inspLinks" class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-800 text-[10px] font-mono text-slate-500 dark:text-slate-400 space-y-0.5">
+              <!-- Dinamik bağlantı etkileri -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alt Bölüm: Zaman Çizelgesi Grafiği (Canvas) & Kaskat Olay Günlüğü -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 flex-1">
+
+        <!-- Zaman Serisi Grafiği (7 birim) -->
+        <div class="xl:col-span-7 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-4 shadow-sm flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              365 Günlük Sistemik Evrim Projeksiyonu
+            </h3>
+            <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono">
+              <span class="flex items-center gap-1 text-emerald-500"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Dayanıklılık</span>
+              <span class="flex items-center gap-1 text-sky-500"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Su/Gıda</span>
+              <span class="flex items-center gap-1 text-amber-500"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Enerji</span>
+              <span class="flex items-center gap-1 text-rose-500"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Göç Baskısı</span>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[200px] w-full" id="chartContainer">
+            <canvas id="timelineCanvas" class="w-full h-full block rounded-lg"></canvas>
+          </div>
+        </div>
+
+        <!-- Kaskat Olay Günlüğü (5 birim) -->
+        <div class="xl:col-span-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-4 shadow-sm flex flex-col max-h-[290px]">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              Kaskat Olay & Eşik Günlüğü
+            </h3>
+            <span id="logCount" class="text-[10px] font-mono text-slate-400">0 Kayıt</span>
+          </div>
+          <div id="eventLogContainer" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs font-mono">
+            <!-- Dinamik olay kayıtları buraya eklenecek -->
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Metodoloji ve Bilimsel Dayanaklar Modal Penceresi -->
+  <div id="methodologyModal" role="dialog" aria-modal="true" aria-labelledby="methodologyModalTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Üst -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="methodologyModalTitle" class="text-base font-extrabold">Sistem Dinamiği Metodolojisi ve Kaskat Etkileşim Matrisi</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Deterministik Diferansiyel Denklem Modeli & Eşik Değerleri</p>
+        </div>
+        <button id="btnCloseModal" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal İçerik -->
+      <div class="p-6 overflow-y-auto space-y-5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+        <div>
+          <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1">1. Matematiksel Model ve Durum Denklemleri</h4>
+          <p>
+            Bu simülasyon, Türkiye'nin kritik altyapı ve ekolojik sistemlerini birbirine bağlı 5 ana durum değişkeni (<span class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1 rounded">S_i(t) ∈ [0, 100]</span>) üzerinden modelleyen ayrık zamanlı bir <strong>Sistem Dinamiği (System Dynamics)</strong> motoru kullanır. Her <span class="font-mono">Δt = 1 gün</span> adımında düğümlerin stres seviyesi şu denklemle güncellenir:
+          </p>
+          <div class="my-2 p-3 rounded-xl bg-slate-100 dark:bg-slate-950 font-mono text-[11px] border border-slate-200 dark:border-slate-800 overflow-x-auto">
+            dS_i / dt = α_i · E_i(t) + Σ_{j≠i} [ W_{ji} · (1 - M_{ji}) · max(0, S_j(t) - θ_j) ] - ρ_i · S_i(t)
+          </div>
+          <ul class="list-disc pl-5 space-y-1 mt-2">
+            <li><strong>E_i(t):</strong> Dışsal tetikleyici şok (Marmara depremi sismik enerji salınımı, kuraklık indeksi, enerji ithalat kesintisi, sıcaklık anomalisi).</li>
+            <li><strong>W_{ji}:</strong> <span class="font-mono">j</span> düğümünden <span class="font-mono">i</span> düğümüne aktarılan kaskat yayılım ağırlık katsayısı.</li>
+            <li><strong>θ_j:</strong> Doğrusal olmayan devrilme eşiği (Tipping Point). Bir sistemdeki stres %22 eşiğini aştığında komşu sistemlere kaskat şok transferi başlar.</li>
+            <li><strong>M_{ji}:</strong> Aktifleştirilen stratejik politika müdahalelerinin sönümleme faktörü.</li>
+            <li><strong>ρ_i:</strong> Sistemin doğal kendini onarma ve kurumsal adaptasyon hızı.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-2">2. Kaskat Etkileşim Ağırlık Matrisi (W_{ji})</h4>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800">
+                  <th class="p-2.5 font-bold">Kaynak Düğüm (j)</th>
+                  <th class="p-2.5 font-bold">Hedef Düğüm (i)</th>
+                  <th class="p-2.5 font-bold font-mono">Katsayı</th>
+                  <th class="p-2.5 font-bold">Fiziksel / Ekonomik Mekanizma</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr>
+                  <td class="p-2.5 font-semibold text-rose-500">Sismik Şok (Marmara)</td>
+                  <td class="p-2.5">Enerji & Şebeke</td>
+                  <td class="p-2.5 font-mono font-bold">0.68</td>
+                  <td class="p-2.5">Trafo merkezleri, doğalgaz çevrim santralleri ve iletim hatlarında fiziksel hasar.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-semibold text-rose-500">Sismik Şok (Marmara)</td>
+                  <td class="p-2.5">Sosyo-Ekonomi & Tedarik</td>
+                  <td class="p-2.5 font-mono font-bold">0.75</td>
+                  <td class="p-2.5">Türkiye sanayi üretiminin %50+ ve liman/finans düğümlerinin kilitlenmesi.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-semibold text-orange-500">İklim & Kuraklık</td>
+                  <td class="p-2.5">Hidroloji & Tarım</td>
+                  <td class="p-2.5 font-mono font-bold">0.72</td>
+                  <td class="p-2.5">Evapotranspirasyon artışı, baraj doluluk düşüşü ve rekolte kaybı.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-semibold text-orange-500">İklim & Kuraklık</td>
+                  <td class="p-2.5">Enerji & Şebeke</td>
+                  <td class="p-2.5 font-mono font-bold">0.42</td>
+                  <td class="p-2.5">Hidroelektrik (HES) üretim düşüşü ve yaz soğutma pik yük artışı.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-semibold text-amber-500">Enerji & Şebeke</td>
+                  <td class="p-2.5">Hidroloji & Tarım</td>
+                  <td class="p-2.5 font-mono font-bold">0.48</td>
+                  <td class="p-2.5">Tarımsal sulama pompaları, soğuk hava depoları ve gübre üretiminin durması.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-semibold text-amber-500">Enerji & Şebeke</td>
+                  <td class="p-2.5">Sosyo-Ekonomi & Tedarik</td>
+                  <td class="p-2.5 font-mono font-bold">0.64</td>
+                  <td class="p-2.5">Sanayi çarklarının durması, telekomünikasyon ve finansal ödeme kesintileri.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-semibold text-sky-500">Hidroloji & Tarım</td>
+                  <td class="p-2.5">Sosyo-Ekonomi & Tedarik</td>
+                  <td class="p-2.5 font-mono font-bold">0.66</td>
+                  <td class="p-2.5">Gıda enflasyonu, kırsaldan metropollere zorunlu iklim göçü ve toplumsal huzursuzluk.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-semibold text-rose-500">Sismik Şok (Marmara)</td>
+                  <td class="p-2.5">Hidroloji & Tarım</td>
+                  <td class="p-2.5 font-mono font-bold">0.38</td>
+                  <td class="p-2.5">Ana isale hatları, baraj gövdeleri ve arıtma tesislerinde yapısal hasar.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-semibold text-sky-500">Hidroloji & Tarım</td>
+                  <td class="p-2.5">Enerji & Şebeke</td>
+                  <td class="p-2.5 font-mono font-bold">0.32</td>
+                  <td class="p-2.5">Termik santral soğutma suyu kısıtı ve HES üretim kapasitesi kaybı.</td>
+                </tr>
+                <tr>
+                  <td class="p-2.5 font-semibold text-indigo-500">Sosyo-Ekonomi & Tedarik</td>
+                  <td class="p-2.5">Enerji & Şebeke</td>
+                  <td class="p-2.5 font-mono font-bold">0.25</td>
+                  <td class="p-2.5">Şebeke bakım/onarım finansmanı ve yakıt tedarik zincirinde aksama.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1">3. Ulusal Dayanıklılık Endeksi Hesaplaması</h4>
+          <p>
+            Bileşik Ulusal Dayanıklılık Endeksi; tüm alt sistemlerin ağırlıklı sağlık ortalaması ile sistemik korelasyon cezasının birleşimidir. Çoklu sistemler eş zamanlı olarak %65 kritik eşiğini geçtiğinde (Kaskat Kilitlenme), toplam dayanıklılık doğrusal olmayan biçimde düşer ve varoluşsal kriz alarmı tetiklenir.
+          </p>
+        </div>
+      </div>
+
+      <!-- Modal Alt -->
+      <div class="px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 flex justify-end">
+        <button id="btnCloseModalBottom" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
+          Anladım, Simülasyona Dön
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * TÜRKİYE SİSTEMİK VE VAROLUŞSAL RİSK SİMÜLASYONU
+     * Deterministik Sistem Dinamiği (System Dynamics) Motoru
+     */
+
+    // --- 1. SİSTEM TANIMLARI VE DÜĞÜM YAPISI ---
+    const NODES_META = [
+      {
+        id: 'seismic',
+        label: 'Sismik Şok',
+        sublabel: 'Marmara Fay Zonu',
+        x: 150,
+        y: 105,
+        desc: 'Kuzey Anadolu Fayı Marmara segmentindeki gerilim boşalması. Fiziksel altyapı, sanayi tesisleri ve enerji iletim hatları üzerinde ani şok dalgası yaratır.'
+      },
+      {
+        id: 'climate',
+        label: 'İklim & Kuraklık',
+        sublabel: 'Akdeniz Havzası Anomalisi',
+        x: 150,
+        y: 315,
+        desc: 'Bölgesel sıcaklık artışı ve yağış rejimi bozulması. Buharlaşmayı artırarak su havzalarını kurutur ve enerji pik talebini yükseltir.'
+      },
+      {
+        id: 'energy',
+        label: 'Enerji & Şebeke',
+        sublabel: 'İletim, HES & İthalat',
+        x: 430,
+        y: 105,
+        desc: 'Ulusal elektrik şebekesi, doğalgaz çevrim santralleri ve HES kapasitesi. Kesintiler su pompalama ve sanayi üretimini doğrudan durdurur.'
+      },
+      {
+        id: 'water',
+        label: 'Hidroloji & Tarım',
+        sublabel: 'Su Stresi & Gıda Arzı',
+        x: 430,
+        y: 315,
+        desc: 'Baraj doluluk oranları, yeraltı su seviyeleri ve tarımsal rekolte. Su kıtlığı gıda krizini ve iç göçü tetikleyen ana kaldıraçtır.'
+      },
+      {
+        id: 'socio',
+        label: 'Sosyo-Ekonomi',
+        sublabel: 'Tedarik Zinciri & Göç',
+        x: 710,
+        y: 210,
+        desc: 'GSYİH kapasitesi, tedarik zinciri sürekliliği, finansal istikrar ve kitlesel iç göç baskısı. Tüm kaskat şokların toplandığı nihai sistemik düğüm.'
+      }
+    ];
+
+    // Yönlü Kaskat Etkileşim Kenarları (Edges)
+    const EDGES_META = [
+      { from: 'seismic', to: 'energy', weight: 0.68, label: 'Trafo/Hat Hasarı', policy: 'polMicrogrid', damping: 0.45 },
+      { from: 'seismic', to: 'socio',  weight: 0.75, label: 'Sanayi & Liman Kaybı', policy: 'polDecentralize', damping: 0.50 },
+      { from: 'seismic', to: 'water',  weight: 0.38, label: 'İsale Hattı/Baraj Hasarı', policy: 'polDesalination', damping: 0.35 },
+      { from: 'climate', to: 'water',  weight: 0.72, label: 'Evapotranspirasyon & Kıtlık', policy: 'polIrrigation', damping: 0.42 },
+      { from: 'climate', to: 'energy', weight: 0.42, label: 'HES Düşüşü & Pik Yük', policy: 'polMicrogrid', damping: 0.40 },
+      { from: 'energy',  to: 'water',  weight: 0.48, label: 'Sulama/Arıtma Kesintisi', policy: 'polMicrogrid', damping: 0.45 },
+      { from: 'energy',  to: 'socio',  weight: 0.64, label: 'Üretim & Finans Felci', policy: 'polMicrogrid', damping: 0.45 },
+      { from: 'water',   to: 'socio',  weight: 0.66, label: 'Gıda Krizi & İç Göç', policy: 'polDesalination', damping: 0.35 },
+      { from: 'water',   to: 'energy', weight: 0.32, label: 'Soğutma Suyu/HES Kısıtı', policy: 'polIrrigation', damping: 0.30 },
+      { from: 'socio',   to: 'energy', weight: 0.25, label: 'Bakım/Finansman Krizi', policy: 'polDecentralize', damping: 0.35 }
+    ];
+
+    // --- 2. SİMÜLASYON DURUMU (STATE) ---
+    let simState = {
+      currentDay: 0,
+      isPlaying: false,
+      playSpeed: 1,
+      playTimer: null,
+      selectedNodeId: 'socio',
+      // Girdi parametreleri
+      inputs: {
+        seismicMw: 0.0,      // 0 - 7.8 Mw
+        droughtPct: 15,      // 0 - 100 %
+        energyShockPct: 5,   // 0 - 100 %
+        tempAnomaly: 1.4     // 1.0 - 4.5 °C
+      },
+      // Aktif politika müdahaleleri
+      policies: {
+        polIrrigation: false,
+        polMicrogrid: false,
+        polDecentralize: false,
+        polDesalination: false
+      },
+      // Önceden hesaplanmış 366 günlük zaman serisi (0..365)
+      timeline: [],
+      // Kaskat eşik olayları günlüğü
+      events: []
+    };
+
+    // --- 3. DOM REFERANSLARI ---
+    const el = {
+      daySlider: document.getElementById('daySlider'),
+      dayDisplay: document.getElementById('dayDisplay'),
+      btnPlayPause: document.getElementById('btnPlayPause'),
+      iconPlay: document.getElementById('iconPlay'),
+      iconPause: document.getElementById('iconPause'),
+      txtPlayPause: document.getElementById('txtPlayPause'),
+      btnStep: document.getElementById('btnStep'),
+      btnStep7: document.getElementById('btnStep7'),
+      btnSpeed: document.getElementById('btnSpeed'),
+      btnExportCsv: document.getElementById('btnExportCsv'),
+      // Inputs
+      inputSeismic: document.getElementById('inputSeismic'),
+      inputDrought: document.getElementById('inputDrought'),
+      inputEnergyShock: document.getElementById('inputEnergyShock'),
+      inputTemp: document.getElementById('inputTemp'),
+      valSeismic: document.getElementById('valSeismic'),
+      valDrought: document.getElementById('valDrought'),
+      valEnergyShock: document.getElementById('valEnergyShock'),
+      valTemp: document.getElementById('valTemp'),
+      // Policies
+      polIrrigation: document.getElementById('polIrrigation'),
+      polMicrogrid: document.getElementById('polMicrogrid'),
+      polDecentralize: document.getElementById('polDecentralize'),
+      polDesalination: document.getElementById('polDesalination'),
+      activePolicyCount: document.getElementById('activePolicyCount'),
+      // Metrics
+      metricResilience: document.getElementById('metricResilience'),
+      badgeResilience: document.getElementById('badgeResilience'),
+      barResilience: document.getElementById('barResilience'),
+      metricWaterFood: document.getElementById('metricWaterFood'),
+      barWaterFood: document.getElementById('barWaterFood'),
+      metricEnergy: document.getElementById('metricEnergy'),
+      barEnergy: document.getElementById('barEnergy'),
+      metricEconomy: document.getElementById('metricEconomy'),
+      barEconomy: document.getElementById('barEconomy'),
+      metricMigration: document.getElementById('metricMigration'),
+      estMigrants: document.getElementById('estMigrants'),
+      barMigration: document.getElementById('barMigration'),
+      // SVG & Inspector
+      edgesLayer: document.getElementById('edgesLayer'),
+      nodesLayer: document.getElementById('nodesLayer'),
+      inspTitle: document.getElementById('inspTitle'),
+      inspRiskBadge: document.getElementById('inspRiskBadge'),
+      inspDesc: document.getElementById('inspDesc'),
+      inspLinks: document.getElementById('inspLinks'),
+      // Chart & Logs
+      timelineCanvas: document.getElementById('timelineCanvas'),
+      chartContainer: document.getElementById('chartContainer'),
+      eventLogContainer: document.getElementById('eventLogContainer'),
+      logCount: document.getElementById('logCount'),
+      // Modal & Theme
+      methodologyModal: document.getElementById('methodologyModal'),
+      btnMethodology: document.getElementById('btnMethodology'),
+      btnCloseModal: document.getElementById('btnCloseModal'),
+      btnCloseModalBottom: document.getElementById('btnCloseModalBottom'),
+      btnThemeToggle: document.getElementById('btnThemeToggle'),
+      iconSun: document.getElementById('iconSun'),
+      iconMoon: document.getElementById('iconMoon')
+    };
+
+    // --- 4. DETERMINİSTİK SİSTEM DİNAMİĞİ ÇÖZÜCÜSÜ (0..365 GÜN) ---
+    function computeFullSimulation() {
+      const { seismicMw, droughtPct, energyShockPct, tempAnomaly } = simState.inputs;
+      const pol = simState.policies;
+
+      // Sismik büyüklüğü (Mw) logaritmik enerji ölçeğinde 0-100 stres puanına dönüştür
+      // 5.0 altı ihmal edilebilir; 7.4 Mw -> ~88 stres, 7.8 Mw -> 100 stres
+      let baseSeismicStress = 0;
+      if (seismicMw >= 4.5) {
+        baseSeismicStress = Math.min(100, Math.pow((seismicMw - 4.2) / 3.5, 1.55) * 95);
+      }
+
+      // İklim ve Kuraklık dışsal baskısı
+      const tempStress = ((tempAnomaly - 1.0) / 3.5) * 65; // +1.0°C -> 0, +4.5°C -> 65
+      const baseClimateStress = Math.min(100, droughtPct * 0.65 + tempStress * 0.55);
+
+      // Başlangıç durum vektörü (0. Gün)
+      let S = {
+        seismic: baseSeismicStress,
+        climate: baseClimateStress,
+        energy: Math.min(100, energyShockPct * 0.85),
+        water: Math.min(100, droughtPct * 0.45 + tempStress * 0.2),
+        socio: Math.min(100, baseSeismicStress * 0.25 + energyShockPct * 0.15)
+      };
+
+      const timeline = [];
+      const events = [];
+      const triggeredFlags = new Set();
+
+      // Eşik kontrolü yardımcı fonksiyonu
+      const checkThreshold = (day, key, val, threshold, severity, msg) => {
+        if (val >= threshold && !triggeredFlags.has(key)) {
+          triggeredFlags.add(key);
+          events.push({ day, severity, msg });
+        }
+      };
+
+      if (seismicMw >= 6.5) {
+        events.push({
+          day: 0,
+          severity: 'crit',
+          msg: `Marmara Fay Zonu'nda ${seismicMw.toFixed(1)} Mw büyüklüğünde ana şok kaydedildi. Birincil altyapı hasarı başladı.`
+        });
+      }
+      if (droughtPct >= 60) {
+        events.push({
+          day: 0,
+          severity: 'warn',
+          msg: `Hidrolojik kuraklık şiddeti %${droughtPct} seviyesinde. Havza rezervleri kritik eşiğin altında.`
+        });
+      }
+      if (energyShockPct >= 40) {
+        events.push({
+          day: 0,
+          severity: 'warn',
+          msg: `Ulusal enerji arzında %${energyShockPct} oranında kesinti/darboğaz tetiklendi.`
+        });
+      }
+
+      // 365 Günlük Diferansiyel Denklem İntegrasyonu
+      for (let day = 0; day <= 365; day++) {
+        // Kaskat akışları hesapla
+        const edgeFlows = {};
+        const incomingCascade = { seismic: 0, climate: 0, energy: 0, water: 0, socio: 0 };
+
+        EDGES_META.forEach(edge => {
+          const sourceStress = S[edge.from];
+          // Devrilme eşiği (Tipping point = 25): 25'in üzerindeki stres komşu düğüme taşar
+          const excess = Math.max(0, sourceStress - 22);
+          const dampingFactor = pol[edge.policy] ? (1 - edge.damping) : 1.0;
+          // Günlük transfer oranı (dt ölçekli)
+          const transfer = excess * edge.weight * dampingFactor * 0.042;
+          edgeFlows[`${edge.from}->${edge.to}`] = Math.min(100, (excess / 78) * edge.weight * dampingFactor * 100);
+          incomingCascade[edge.to] += transfer;
+        });
+
+        // Ulusal Dayanıklılık ve Alt Metrikleri Kaydet
+        const avgStress = (S.seismic * 0.15 + S.climate * 0.15 + S.energy * 0.22 + S.water * 0.23 + S.socio * 0.25);
+        // Çoklu kriz korelasyon cezası (aynı anda 3+ sistem >55 stres altındaysa)
+        const criticalCount = Object.values(S).filter(v => v > 55).length;
+        const cascadePenalty = criticalCount >= 3 ? (criticalCount - 2) * 5.5 : 0;
+
+        const resilience = Math.max(2, Math.min(99, 100 - avgStress - cascadePenalty));
+        const waterFoodSec = Math.max(2, Math.min(99, 100 - S.water * 0.92));
+        const energyCont = Math.max(2, Math.min(99, 100 - S.energy * 0.94));
+        const econCap = Math.max(3, Math.min(99, 100 - (S.socio * 0.65 + S.energy * 0.20 + S.seismic * 0.15)));
+        const migrationPressure = Math.max(2, Math.min(98, S.socio * 0.60 + S.water * 0.30 + S.seismic * 0.15));
+
+        timeline.push({
+          day,
+          stress: { ...S },
+          edgeFlows,
+          metrics: {
+            resilience,
+            waterFoodSec,
+            energyCont,
+            econCap,
+            migrationPressure
+          }
+        });
+
+        // Kaskat Olay Eşik Kontrolleri
+        checkThreshold(day, 'energy_warn', S.energy, 45, 'warn', 'Bölgesel elektrik şebekesinde frekans dengesizliği ve planlı yük atma başladı.');
+        checkThreshold(day, 'energy_crit', S.energy, 72, 'crit', 'KRİTİK EŞİK: Ulusal iletim omurgasında kısmi çöküş (Blackout). Su pompaları ve sanayi durdu.');
+        checkThreshold(day, 'water_warn', S.water, 48, 'warn', 'Tarımsal sulama kısıtlamaları devreye alındı; gıda tedarik zincirinde fiyat şoku.');
+        checkThreshold(day, 'water_crit', S.water, 75, 'crit', 'SIFIR GÜNÜ EŞİĞİ: Büyükşehirlerde içme suyu rezervleri tükendi, zorunlu su karnesi.');
+        checkThreshold(day, 'socio_warn', S.socio, 50, 'warn', 'Tedarik zinciri kopuşları ve lojistik darboğaz nedeniyle GSYİH kapasitesi %25 daraldı.');
+        checkThreshold(day, 'socio_crit', S.socio, 76, 'crit', 'VAROLUŞSAL KRİZ: Marmara-Anadolu lojistik hattı kilitlendi, kitlesel iç göç dalgası başladı.');
+        checkThreshold(day, 'res_collapse', 100 - resilience, 78, 'crit', 'SİSTEMİK KİLİTLENME: Çoklu kriz etkileşimi devletin kurumsal müdahale kapasitesini aştı.');
+
+        // Bir sonraki gün (t + 1) için diferansiyel güncelleme
+        // 1. Sismik şok zamanla artçı azalması yaşar ama fiziksel yıkım tortusu kalır
+        const seismicDecay = pol.polDecentralize ? 0.018 : 0.011;
+        S.seismic = Math.max(baseSeismicStress * 0.18, S.seismic * (1 - seismicDecay));
+
+        // 2. İklim/Kuraklık mevsimsel döngü ile birleşir (yaz aylarında zirve yapar)
+        const seasonalWave = Math.sin((day / 365) * Math.PI) * (droughtPct * 0.14);
+        const targetClimate = Math.min(100, baseClimateStress + seasonalWave);
+        S.climate += (targetClimate - S.climate) * 0.05;
+
+        // 3. Enerji & Şebeke dinamiği (dış şok + kaskat gelen - onarım)
+        const energyRecovery = pol.polMicrogrid ? 0.048 : 0.026;
+        const targetEnergyBase = energyShockPct * 0.85;
+        S.energy = S.energy + incomingCascade.energy + (targetEnergyBase - S.energy) * 0.04 - (S.energy * energyRecovery * 0.45);
+        S.energy = Math.max(0, Math.min(100, S.energy));
+
+        // 4. Hidroloji & Tarım dinamiği (yavaş birikir, yavaş iyileşir - yüksek atalet)
+        const waterRecovery = (pol.polIrrigation ? 0.022 : 0.008) + (pol.polDesalination ? 0.015 : 0);
+        S.water = S.water + incomingCascade.water * 0.85 - (S.water * waterRecovery);
+        S.water = Math.max(0, Math.min(100, S.water));
+
+        // 5. Sosyo-Ekonomi & Tedarik Zinciri (tüm krizlerin birikimli sonucu)
+        const socioRecovery = pol.polDecentralize ? 0.032 : 0.016;
+        S.socio = S.socio + incomingCascade.socio * 0.90 - (S.socio * socioRecovery);
+        S.socio = Math.max(0, Math.min(100, S.socio));
+      }
+
+      simState.timeline = timeline;
+      simState.events = events;
+    }
+
+    // --- 5. GÖRSELLEŞTİRME VE ARAYÜZ GÜNCELLEME ---
+
+    // Renk yardımcıları
+    function getStressColor(val) {
+      if (val >= 65) return { stroke: '#f43f5e', fill: 'rgba(244, 63, 94, 0.18)', text: '#fb7185', badge: 'KRİTİK' };
+      if (val >= 35) return { stroke: '#f59e0b', fill: 'rgba(245, 158, 11, 0.18)', text: '#fbbf24', badge: 'YÜKSEK' };
+      return { stroke: '#10b981', fill: 'rgba(16, 185, 129, 0.16)', text: '#34d399', badge: 'NORMAL' };
+    }
+
+    let networkInitialized = false;
+
+    // SVG Nedensellik Ağ Haritasını İlk Kez Oluştur
+    function initNetworkGraph() {
+      let edgesHtml = '';
+      EDGES_META.forEach(edge => {
+        const src = NODES_META.find(n => n.id === edge.from);
+        const dst = NODES_META.find(n => n.id === edge.to);
+        const midX = (src.x + dst.x) / 2;
+        const midY = (src.y + dst.y) / 2;
+        const dx = dst.x - src.x;
+        const dy = dst.y - src.y;
+        const offset = 22;
+        const len = Math.sqrt(dx * dx + dy * dy) || 1;
+        const ctrlX = midX - (dy / len) * offset;
+        const ctrlY = midY + (dx / len) * offset;
+        const pathD = `M ${src.x} ${src.y} Q ${ctrlX} ${ctrlY} ${dst.x} ${dst.y}`;
+        const key = `${edge.from}->${edge.to}`;
+
+        edgesHtml += `
+          <g data-edge="${key}" class="transition-opacity duration-300" style="opacity: 0.45">
+            <path data-edge-base="${key}" d="${pathD}" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow-normal)" />
+            <path data-edge-flow="${key}" d="${pathD}" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.2" class="hidden" />
+          </g>
+        `;
+      });
+      el.edgesLayer.innerHTML = edgesHtml;
+
+      let nodesHtml = '';
+      NODES_META.forEach(node => {
+        const radius = 44;
+        nodesHtml += `
+          <g data-node="${node.id}" tabindex="0" role="button" aria-label="${node.label} düğümünü incele"
+             class="cursor-pointer transition-transform duration-200 hover:scale-105 focus:outline-none"
+             onclick="selectNode('${node.id}')"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectNode('${node.id}');}"
+             transform="translate(${node.x}, ${node.y})">
+            <circle data-node-sel="${node.id}" r="${radius + 8}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" class="hidden" />
+            <circle data-node-glow="${node.id}" r="${radius + 4}" fill="transparent" filter="url(#neonGlow)" class="hidden" />
+            <circle data-node-ring="${node.id}" r="${radius}" stroke="#10b981" stroke-width="2.5" class="fill-white dark:fill-slate-900" />
+            <circle data-node-fill="${node.id}" r="${radius - 4}" fill="rgba(16, 185, 129, 0.16)" />
+            <text y="-8" text-anchor="middle" class="fill-slate-800 dark:fill-slate-100 font-sans font-bold text-[11px]">${node.label}</text>
+            <text data-node-val="${node.id}" y="10" text-anchor="middle" fill="#10b981" class="font-mono font-extrabold text-[14px]">%0</text>
+            <text data-node-badge="${node.id}" y="24" text-anchor="middle" class="fill-slate-500 dark:fill-slate-400 font-mono text-[8.5px]">NORMAL</text>
+          </g>
+        `;
+      });
+      el.nodesLayer.innerHTML = nodesHtml;
+      networkInitialized = true;
+    }
+
+    // SVG Nedensellik Ağ Haritasını Güncelle (DOM yeniden oluşturmadan)
+    function renderNetworkGraph(dayData) {
+      if (!networkInitialized) initNetworkGraph();
+      const { stress, edgeFlows } = dayData;
+
+      EDGES_META.forEach(edge => {
+        const key = `${edge.from}->${edge.to}`;
+        const flowVal = edgeFlows[key] || 0;
+        const group = el.edgesLayer.querySelector(`[data-edge="${key}"]`);
+        const basePath = el.edgesLayer.querySelector(`[data-edge-base="${key}"]`);
+        const flowPath = el.edgesLayer.querySelector(`[data-edge-flow="${key}"]`);
+        if (!group || !basePath || !flowPath) return;
+
+        let strokeColor = '#64748b';
+        let marker = 'url(#arrow-normal)';
+        let strokeWidth = 1.6;
+        let isFlowing = false;
+        let opacity = 0.45;
+
+        if (flowVal >= 35) {
+          strokeColor = '#f43f5e';
+          marker = 'url(#arrow-crit)';
+          strokeWidth = Math.min(5.5, 2.5 + flowVal / 22);
+          isFlowing = true;
+          opacity = 0.95;
+        } else if (flowVal >= 12) {
+          strokeColor = '#f59e0b';
+          marker = 'url(#arrow-warn)';
+          strokeWidth = 2.4;
+          isFlowing = true;
+          opacity = 0.85;
+        }
+
+        group.style.opacity = opacity;
+        basePath.setAttribute('stroke', strokeColor);
+        basePath.setAttribute('stroke-width', strokeWidth);
+        basePath.setAttribute('marker-end', marker);
+
+        if (isFlowing) {
+          flowPath.setAttribute('stroke-width', Math.max(1.2, strokeWidth * 0.45));
+          flowPath.setAttribute('class', 'flow-line');
+        } else {
+          flowPath.setAttribute('class', 'hidden');
+        }
+      });
+
+      NODES_META.forEach(node => {
+        const val = stress[node.id] || 0;
+        const col = getStressColor(val);
+        const isSelected = simState.selectedNodeId === node.id;
+
+        const selCircle = el.nodesLayer.querySelector(`[data-node-sel="${node.id}"]`);
+        const glowCircle = el.nodesLayer.querySelector(`[data-node-glow="${node.id}"]`);
+        const ringCircle = el.nodesLayer.querySelector(`[data-node-ring="${node.id}"]`);
+        const fillCircle = el.nodesLayer.querySelector(`[data-node-fill="${node.id}"]`);
+        const valText = el.nodesLayer.querySelector(`[data-node-val="${node.id}"]`);
+        const badgeText = el.nodesLayer.querySelector(`[data-node-badge="${node.id}"]`);
+
+        if (selCircle) selCircle.classList.toggle('hidden', !isSelected);
+        if (glowCircle) {
+          glowCircle.classList.toggle('hidden', val < 65);
+          glowCircle.setAttribute('fill', col.fill);
+        }
+        if (ringCircle) {
+          ringCircle.setAttribute('stroke', col.stroke);
+          ringCircle.setAttribute('stroke-width', isSelected ? '3.5' : '2.5');
+        }
+        if (fillCircle) fillCircle.setAttribute('fill', col.fill);
+        if (valText) {
+          valText.setAttribute('fill', col.stroke);
+          valText.textContent = `%${val.toFixed(0)}`;
+        }
+        if (badgeText) badgeText.textContent = col.badge;
+      });
+
+      updateNodeInspector(dayData);
+    }
+
+    // Seçili Düğüm Denetçisini Güncelle
+    function updateNodeInspector(dayData) {
+      const node = NODES_META.find(n => n.id === simState.selectedNodeId);
+      if (!node) return;
+      const val = dayData.stress[node.id] || 0;
+      const col = getStressColor(val);
+
+      el.inspTitle.textContent = `${node.label} (${node.sublabel})`;
+      el.inspRiskBadge.textContent = `STRES: %${val.toFixed(1)} • ${col.badge}`;
+      el.inspRiskBadge.style.color = col.stroke;
+      el.inspDesc.textContent = node.desc;
+
+      // Bu düğümden çıkan aktif kaskat etkilerini listele
+      const outgoing = EDGES_META.filter(e => e.from === node.id);
+      let linksHtml = '<div class="font-bold text-slate-600 dark:text-slate-300 mb-0.5">Kaskat Tetikleme Çıktıları:</div>';
+      outgoing.forEach(e => {
+        const targetNode = NODES_META.find(n => n.id === e.to);
+        const flow = dayData.edgeFlows[`${e.from}->${e.to}`] || 0;
+        const isDamped = simState.policies[e.policy];
+        linksHtml += `
+          <div class="flex justify-between items-center">
+            <span>→ ${targetNode.label} (${e.label})</span>
+            <span class="${flow > 25 ? 'text-rose-500 font-bold' : 'text-slate-400'}">
+              +${flow.toFixed(1)}% ${isDamped ? '🛡️' : ''}
+            </span>
+          </div>
+        `;
+      });
+      el.inspLinks.innerHTML = linksHtml;
+    }
+
+    function selectNode(nodeId) {
+      simState.selectedNodeId = nodeId;
+      updateUIForDay(simState.currentDay);
+    }
+
+    // Zaman Serisi Grafiğini (HTML5 Canvas) Çiz
+    function renderTimelineChart() {
+      const canvas = el.timelineCanvas;
+      const rect = el.chartContainer.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const pad = { top: 14, right: 16, bottom: 24, left: 34 };
+      const plotW = w - pad.left - pad.right;
+      const plotH = h - pad.top - pad.bottom;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(100, 116, 139, 0.15)';
+      const textColor = isDark ? '#94a3b8' : '#64748b';
+
+      // Yatay ızgara çizgileri (0, 25, 50, 75, 100)
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      [0, 25, 50, 75, 100].forEach(val => {
+        const y = pad.top + plotH - (val / 100) * plotH;
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(pad.left + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = textColor;
+        ctx.fillText(val, pad.left - 6, y);
+      });
+
+      // X ekseni gün etiketleri
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      [0, 90, 180, 270, 365].forEach(d => {
+        const x = pad.left + (d / 365) * plotW;
+        ctx.fillStyle = textColor;
+        ctx.fillText(`${d}.G`, x, pad.top + plotH + 6);
+      });
+
+      // Eğri çizim fonksiyonu
+      const drawSeries = (selector, color, width = 2) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        simState.timeline.forEach((pt, idx) => {
+          const x = pad.left + (pt.day / 365) * plotW;
+          const val = selector(pt);
+          const y = pad.top + plotH - (val / 100) * plotH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+
+      drawSeries(pt => pt.metrics.waterFoodSec, '#0ea5e9', 1.8);
+      drawSeries(pt => pt.metrics.energyCont, '#f59e0b', 1.8);
+      drawSeries(pt => pt.metrics.migrationPressure, '#f43f5e', 1.8);
+      drawSeries(pt => pt.metrics.resilience, '#10b981', 2.8);
+
+      // Mevcut Gün İmleci (Dikey Çizgi)
+      const curX = pad.left + (simState.currentDay / 365) * plotW;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(curX, pad.top);
+      ctx.lineTo(curX, pad.top + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Mevcut gün noktası (Dayanıklılık üzerinde)
+      const curPt = simState.timeline[simState.currentDay];
+      if (curPt) {
+        const curY = pad.top + plotH - (curPt.metrics.resilience / 100) * plotH;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(curX, curY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+
+    // Kaskat Olay Günlüğünü Güncelle
+    function renderEventLogs(day) {
+      const visibleEvents = simState.events.filter(ev => ev.day <= day);
+      el.logCount.textContent = `${visibleEvents.length} Eşik Kaydı`;
+
+      if (visibleEvents.length === 0) {
+        el.eventLogContainer.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-100/70 dark:bg-slate-850/70 text-slate-500 dark:text-slate-400 text-[11px]">
+            ${day}. güne kadar kritik kaskat eşiği aşılmadı. Sistem dengede seyrediyor.
+          </div>
+        `;
+        return;
+      }
+
+      // En güncel olay en üstte
+      const sorted = [...visibleEvents].reverse();
+      el.eventLogContainer.innerHTML = sorted.map(ev => {
+        const isCrit = ev.severity === 'crit';
+        const borderClass = isCrit ? 'border-rose-500/40 bg-rose-500/10' : 'border-amber-500/40 bg-amber-500/10';
+        const badgeClass = isCrit ? 'bg-rose-500 text-white' : 'bg-amber-500 text-slate-950';
+        return `
+          <div class="p-2.5 rounded-xl border ${borderClass} transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${badgeClass}">${ev.day}. GÜN</span>
+              <span class="text-[9px] font-bold ${isCrit ? 'text-rose-500' : 'text-amber-500'}">${isCrit ? 'KRİTİK KASKAT' : 'UYARI EŞİĞİ'}</span>
+            </div>
+            <p class="text-[11px] leading-snug text-slate-700 dark:text-slate-200">${ev.msg}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Üst Metrik Kartlarını Güncelle
+    function updateMetricsUI(dayData) {
+      const m = dayData.metrics;
+
+      el.metricResilience.textContent = m.resilience.toFixed(1);
+      el.barResilience.style.width = `${m.resilience}%`;
+
+      if (m.resilience < 40) {
+        el.metricResilience.className = 'text-2xl font-extrabold font-mono text-rose-500';
+        el.barResilience.className = 'h-full bg-rose-500 transition-all duration-300';
+        el.badgeResilience.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-500 font-bold';
+        el.badgeResilience.textContent = 'VAROLUŞSAL RİSK';
+      } else if (m.resilience < 68) {
+        el.metricResilience.className = 'text-2xl font-extrabold font-mono text-amber-500';
+        el.barResilience.className = 'h-full bg-amber-500 transition-all duration-300';
+        el.badgeResilience.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-bold';
+        el.badgeResilience.textContent = 'KIRILGAN';
+      } else {
+        el.metricResilience.className = 'text-2xl font-extrabold font-mono text-emerald-500';
+        el.barResilience.className = 'h-full bg-emerald-500 transition-all duration-300';
+        el.badgeResilience.className = 'text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold';
+        el.badgeResilience.textContent = 'STABİL';
+      }
+
+      el.metricWaterFood.textContent = m.waterFoodSec.toFixed(1);
+      el.barWaterFood.style.width = `${m.waterFoodSec}%`;
+
+      el.metricEnergy.textContent = m.energyCont.toFixed(1);
+      el.barEnergy.style.width = `${m.energyCont}%`;
+
+      el.metricEconomy.textContent = m.econCap.toFixed(1);
+      el.barEconomy.style.width = `${m.econCap}%`;
+
+      el.metricMigration.textContent = `${m.migrationPressure.toFixed(1)}%`;
+      el.barMigration.style.width = `${m.migrationPressure}%`;
+      // Yaklaşık yerinden edilme / göç baskısı (milyon kişi projeksiyonu)
+      const estMillions = ((m.migrationPressure / 100) * 14.5).toFixed(1);
+      el.estMigrants.textContent = `~${estMillions}M Kişi`;
+    }
+
+    // Belirli bir gün için tüm arayüzü senkronize et
+    function updateUIForDay(day) {
+      simState.currentDay = Math.max(0, Math.min(365, day));
+      el.daySlider.value = simState.currentDay;
+      el.dayDisplay.textContent = `${simState.currentDay}. Gün`;
+
+      const dayData = simState.timeline[simState.currentDay];
+      if (!dayData) return;
+
+      updateMetricsUI(dayData);
+      renderNetworkGraph(dayData);
+      renderTimelineChart();
+      renderEventLogs(simState.currentDay);
+    }
+
+    // Parametre değiştiğinde simülasyonu baştan hesapla ve mevcut günü güncelle
+    function recalculateAndRender() {
+      // Etiketleri güncelle
+      const mw = simState.inputs.seismicMw;
+      el.valSeismic.textContent = mw === 0 ? '0.0 Mw (Yok)' : `${mw.toFixed(1)} Mw`;
+      el.valDrought.textContent = `%${simState.inputs.droughtPct}`;
+      el.valEnergyShock.textContent = `%${simState.inputs.energyShockPct}`;
+      el.valTemp.textContent = `+${simState.inputs.tempAnomaly.toFixed(1)} °C`;
+
+      const activePolCount = Object.values(simState.policies).filter(Boolean).length;
+      el.activePolicyCount.textContent = `${activePolCount}/4 Aktif`;
+
+      computeFullSimulation();
+      updateUIForDay(simState.currentDay);
+    }
+
+    // --- 6. HAZIR KRİZ SENARYOLARI ---
+    function applyScenario(type) {
+      stopPlayback();
+      if (type === 'marmara') {
+        simState.inputs = { seismicMw: 7.4, droughtPct: 30, energyShockPct: 35, tempAnomaly: 1.8 };
+        simState.currentDay = 14;
+      } else if (type === 'drought2035') {
+        simState.inputs = { seismicMw: 0.0, droughtPct: 78, energyShockPct: 45, tempAnomaly: 2.9 };
+        simState.currentDay = 180;
+      } else if (type === 'collapse') {
+        simState.inputs = { seismicMw: 7.5, droughtPct: 82, energyShockPct: 70, tempAnomaly: 3.4 };
+        simState.currentDay = 90;
+      } else if (type === 'reset') {
+        simState.inputs = { seismicMw: 0.0, droughtPct: 15, energyShockPct: 5, tempAnomaly: 1.4 };
+        simState.policies = { polIrrigation: false, polMicrogrid: false, polDecentralize: false, polDesalination: false };
+        simState.currentDay = 0;
+      }
+
+      // Input ve checkbox elemanlarını senkronize et
+      el.inputSeismic.value = simState.inputs.seismicMw;
+      el.inputDrought.value = simState.inputs.droughtPct;
+      el.inputEnergyShock.value = simState.inputs.energyShockPct;
+      el.inputTemp.value = simState.inputs.tempAnomaly;
+
+      el.polIrrigation.checked = simState.policies.polIrrigation;
+      el.polMicrogrid.checked = simState.policies.polMicrogrid;
+      el.polDecentralize.checked = simState.policies.polDecentralize;
+      el.polDesalination.checked = simState.policies.polDesalination;
+
+      recalculateAndRender();
+    }
+
+    // --- 7. ZAMAN OYNATMA KONTROLLERİ ---
+    function startPlayback() {
+      if (simState.isPlaying) return;
+      if (simState.currentDay >= 365) {
+        simState.currentDay = 0;
+      }
+      simState.isPlaying = true;
+      el.iconPlay.classList.add('hidden');
+      el.iconPause.classList.remove('hidden');
+      el.txtPlayPause.textContent = 'Duraklat';
+
+      simState.playTimer = setInterval(() => {
+        if (simState.currentDay >= 365) {
+          stopPlayback();
+          return;
+        }
+        updateUIForDay(Math.min(365, simState.currentDay + simState.playSpeed));
+      }, 65);
+    }
+
+    function stopPlayback() {
+      simState.isPlaying = false;
+      clearInterval(simState.playTimer);
+      el.iconPlay.classList.remove('hidden');
+      el.iconPause.classList.add('hidden');
+      el.txtPlayPause.textContent = 'Oynat';
+    }
+
+    // --- 8. OLAY DİNLEYİCİLERİ (EVENT LISTENERS) ---
+    el.btnPlayPause.addEventListener('click', () => {
+      if (simState.isPlaying) stopPlayback();
+      else startPlayback();
+    });
+
+    el.btnStep.addEventListener('click', () => {
+      stopPlayback();
+      updateUIForDay(Math.min(365, simState.currentDay + 1));
+    });
+
+    el.btnStep7.addEventListener('click', () => {
+      stopPlayback();
+      updateUIForDay(Math.min(365, simState.currentDay + 7));
+    });
+
+    el.btnSpeed.addEventListener('click', () => {
+      const speeds = [1, 2, 5];
+      const nextIdx = (speeds.indexOf(simState.playSpeed) + 1) % speeds.length;
+      simState.playSpeed = speeds[nextIdx];
+      el.btnSpeed.textContent = `${simState.playSpeed}x`;
+    });
+
+    el.btnExportCsv.addEventListener('click', () => {
+      const headers = ['Gun', 'Dayaniklilik', 'Su_Gida_Guvenligi', 'Enerji_Surekliligi', 'Ekonomik_Kapasite', 'Goc_Baskisi', 'Stres_Sismik', 'Stres_Iklim', 'Stres_Enerji', 'Stres_Su', 'Stres_SosyoEkonomi'];
+      const rows = simState.timeline.map(pt => [
+        pt.day,
+        pt.metrics.resilience.toFixed(2),
+        pt.metrics.waterFoodSec.toFixed(2),
+        pt.metrics.energyCont.toFixed(2),
+        pt.metrics.econCap.toFixed(2),
+        pt.metrics.migrationPressure.toFixed(2),
+        pt.stress.seismic.toFixed(2),
+        pt.stress.climate.toFixed(2),
+        pt.stress.energy.toFixed(2),
+        pt.stress.water.toFixed(2),
+        pt.stress.socio.toFixed(2)
+      ].join(','));
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `turkiye_risk_simulasyonu_${simState.currentDay}_gun.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    el.daySlider.addEventListener('input', (e) => {
+      stopPlayback();
+      updateUIForDay(parseInt(e.target.value, 10));
+    });
+
+    // Slider dinleyicileri
+    el.inputSeismic.addEventListener('input', (e) => {
+      simState.inputs.seismicMw = parseFloat(e.target.value);
+      recalculateAndRender();
+    });
+    el.inputDrought.addEventListener('input', (e) => {
+      simState.inputs.droughtPct = parseInt(e.target.value, 10);
+      recalculateAndRender();
+    });
+    el.inputEnergyShock.addEventListener('input', (e) => {
+      simState.inputs.energyShockPct = parseInt(e.target.value, 10);
+      recalculateAndRender();
+    });
+    el.inputTemp.addEventListener('input', (e) => {
+      simState.inputs.tempAnomaly = parseFloat(e.target.value);
+      recalculateAndRender();
+    });
+
+    // Politika Checkbox dinleyicileri
+    ['polIrrigation', 'polMicrogrid', 'polDecentralize', 'polDesalination'].forEach(key => {
+      el[key].addEventListener('change', (e) => {
+        simState.policies[key] = e.target.checked;
+        recalculateAndRender();
+      });
+    });
+
+    // Metodoloji Modal Kontrolü
+    el.btnMethodology.addEventListener('click', () => {
+      el.methodologyModal.classList.remove('hidden');
+      el.methodologyModal.classList.add('flex');
+    });
+    [el.btnCloseModal, el.btnCloseModalBottom].forEach(btn => {
+      btn.addEventListener('click', () => {
+        el.methodologyModal.classList.add('hidden');
+        el.methodologyModal.classList.remove('flex');
+      });
+    });
+    el.methodologyModal.addEventListener('click', (e) => {
+      if (e.target === el.methodologyModal) {
+        el.methodologyModal.classList.add('hidden');
+        el.methodologyModal.classList.remove('flex');
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !el.methodologyModal.classList.contains('hidden')) {
+        el.methodologyModal.classList.add('hidden');
+        el.methodologyModal.classList.remove('flex');
+      }
+    });
+
+    // Tema Değiştirici (Koyu / Açık Tema)
+    el.btnThemeToggle.addEventListener('click', () => {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      const isDark = html.classList.contains('dark');
+      el.iconSun.classList.toggle('hidden', !isDark);
+      el.iconMoon.classList.toggle('hidden', isDark);
+      renderTimelineChart();
+    });
+
+    // Pencere yeniden boyutlandırıldığında Canvas grafiğini yeniden çiz
+    window.addEventListener('resize', () => {
+      renderTimelineChart();
+    });
+
+    // Başlangıç Yüklemesi
+    document.addEventListener('DOMContentLoaded', () => {
+      recalculateAndRender();
+    });
+  </script>
+</body>
+</html>
