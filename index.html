@@ -1036,7 +1036,8 @@
       calibration: {
         theta: 22,
         cascadeScale: 1.0,
-        recoveryScale: 1.0
+        recoveryScale: 1.0,
+        oosErrorScale: 0.14
       },
       // Önceden hesaplanmış 366 günlük zaman serisi (0..365)
       timeline: [],
@@ -1285,9 +1286,10 @@
       const mcRuns = 40;
       const mcResilience = Array.from({ length: 366 }, () => []);
       for (let r = 0; r < mcRuns; r++) {
-        // Deterministik tekrarlanabilirlik için basit LCG/sinüs tabanlı gürültü
+        // Deterministik tekrarlanabilirlik için basit LCG/sinüs tabanlı gürültü (OOS hata dağılımına kalibre)
         const seed = (r + 1) * 13.37;
-        const jitter = (idx) => 1 + 0.14 * Math.sin(seed * (idx + 1.7));
+        const jitterAmp = simState.calibration.oosErrorScale || 0.14;
+        const jitter = (idx) => 1 + jitterAmp * Math.sin(seed * (idx + 1.7));
         let mS = {
           seismic: baseSeismicStress,
           climate: baseClimateStress,
@@ -2014,45 +2016,52 @@
       el.backtestTableBody.innerHTML = rowsHtml;
     }
 
-    // Tüm tarihsel seriler (TÜİK, TEİAŞ, DSİ, AFAD) üzerinden otomatik RMSE optimizasyonu
+    // Rolling-Window Out-of-Sample (OOS) Doğrulama ve RMSE Optimizasyonu
     function autoCalibrateModel() {
       const prevInputs = { ...simState.inputs };
       const prevPol = { ...simState.policies };
       const prevLag = simState.policyLagDays;
 
-      const evalTotalRmse = (theta, cascadeScale, recoveryScale) => {
-        simState.calibration = { theta, cascadeScale, recoveryScale };
+      const evalSplitRmse = (theta, cascadeScale, recoveryScale, isOos) => {
+        simState.calibration = { ...simState.calibration, theta, cascadeScale, recoveryScale };
         let totalSq = 0;
         let count = 0;
         Object.values(BACKTEST_DATASETS).forEach(ds => {
-          simState.inputs = { ...ds.inputs };
+          simState.inputs = { ...ds.inputs, globalShockPct: 10 };
           simState.policies = { polIrrigation: false, polMicrogrid: false, polDecentralize: false, polDesalination: false, polCyberFin: false, polBorderSupply: false };
           simState.policyLagDays = 0;
           computeFullSimulation();
           ds.points.forEach(pt => {
-            const simVal = simState.timeline[pt.day] ? simState.timeline[pt.day].metrics.resilience : 0;
-            totalSq += Math.pow(simVal - pt.observed, 2);
-            count++;
+            // Eğitim (In-Sample): <= 90. gün | Test (Out-of-Sample): > 90. gün
+            if ((isOos && pt.day > 90) || (!isOos && pt.day <= 90)) {
+              const simVal = simState.timeline[pt.day] ? simState.timeline[pt.day].metrics.resilience : 0;
+              totalSq += Math.pow(simVal - pt.observed, 2);
+              count++;
+            }
           });
         });
-        return Math.sqrt(totalSq / count);
+        return count > 0 ? Math.sqrt(totalSq / count) : 0;
       };
 
       let best = { ...simState.calibration };
-      let bestRmse = evalTotalRmse(best.theta, best.cascadeScale, best.recoveryScale);
+      let bestInSampleRmse = evalSplitRmse(best.theta, best.cascadeScale, best.recoveryScale, false);
 
-      // Koordinat inişi (Grid/Coordinate search)
+      // Yalnızca Eğitim (<=90. gün) verisi üzerinde parametre optimizasyonu
       [16, 20, 22, 25, 28].forEach(th => {
         [0.75, 0.9, 1.0, 1.15, 1.3].forEach(cs => {
           [0.75, 0.9, 1.0, 1.15, 1.3].forEach(rs => {
-            const err = evalTotalRmse(th, cs, rs);
-            if (err < bestRmse) {
-              bestRmse = err;
-              best = { theta: th, cascadeScale: cs, recoveryScale: rs };
+            const err = evalSplitRmse(th, cs, rs, false);
+            if (err < bestInSampleRmse) {
+              bestInSampleRmse = err;
+              best = { ...best, theta: th, cascadeScale: cs, recoveryScale: rs };
             }
           });
         });
       });
+
+      // Örneklem Dışı (Out-of-Sample >90. gün) hata ölçümü ve P10-P90 bandı kalibrasyonu
+      const oosRmse = evalSplitRmse(best.theta, best.cascadeScale, best.recoveryScale, true);
+      best.oosErrorScale = Math.max(0.08, Math.min(0.32, oosRmse / 45));
 
       simState.calibration = best;
       simState.inputs = prevInputs;
@@ -2062,7 +2071,7 @@
       runBacktest(activeBacktestKey);
       recalculateAndRender();
 
-      el.btnAutoCalibrate.textContent = `Kalibre Edildi (θ=${best.theta}, W×${best.cascadeScale}, ρ×${best.recoveryScale})`;
+      el.btnAutoCalibrate.textContent = `Kalibre Edildi (Eğitim RMSE: ${bestInSampleRmse.toFixed(1)} | OOS RMSE: ${oosRmse.toFixed(1)})`;
     }
 
     // --- 6. HAZIR KRİZ SENARYOLARI ---
