@@ -1057,6 +1057,10 @@
             <span>+ Kurumsal CSV Yükle</span>
             <input id="inputCustomCsv" type="file" accept=".csv,.txt" class="hidden" />
           </label>
+          <label class="px-3 py-1.5 rounded-xl border border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 font-bold text-purple-600 dark:text-purple-400 transition cursor-pointer" title="calibration_mcmc.py tarafından üretilen Bayesian MCMC posterior JSON dosyasını yükleyin">
+            <span>+ MCMC JSON Yükle</span>
+            <input id="inputMcmcJson" type="file" accept=".json" class="hidden" />
+          </label>
         </div>
         <div id="backtestSummary" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <!-- Dinamik RMSE, MAE ve kaynak özeti -->
@@ -1305,6 +1309,7 @@
       btnLoadBacktestScenario: document.getElementById('btnLoadBacktestScenario'),
       btnAutoCalibrate: document.getElementById('btnAutoCalibrate'),
       inputCustomCsv: document.getElementById('inputCustomCsv'),
+      inputMcmcJson: document.getElementById('inputMcmcJson'),
       btnThemeToggle: document.getElementById('btnThemeToggle'),
       iconSun: document.getElementById('iconSun'),
       iconMoon: document.getElementById('iconMoon')
@@ -2736,6 +2741,29 @@
           };
           runBacktest('customCsv');
         }
+      };
+      reader.readAsText(file);
+    });
+
+    el.inputMcmcJson.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(String(ev.target.result || '{}'));
+          if (typeof data.theta === 'number' && typeof data.cascadeScale === 'number' && typeof data.recoveryScale === 'number') {
+            simState.calibration = {
+              theta: data.theta,
+              cascadeScale: data.cascadeScale,
+              recoveryScale: data.recoveryScale,
+              oosErrorScale: typeof data.oosErrorScale === 'number' ? data.oosErrorScale : 0.14
+            };
+            runBacktest(activeBacktestKey);
+            recalculateAndRender();
+            el.btnAutoCalibrate.textContent = `MCMC Yüklendi (θ=${data.theta.toFixed(1)}, W×${data.cascadeScale.toFixed(2)}, ρ×${data.recoveryScale.toFixed(2)})`;
+          }
+        } catch (err) {}
       };
       reader.readAsText(file);
     });
