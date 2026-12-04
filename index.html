@@ -2839,7 +2839,9 @@
       const median = (vals[1] + vals[2]) / 2;
       const iqr = vals[3] - vals[0];
       simState.expertOverlay = median;
-      el.valExpertOverlay.textContent = `Medyan: ${median > 0 ? '+' : ''}${median.toFixed(1)} • IQR: ${iqr.toFixed(1)}`;
+      const iqrNote = iqr >= 8 ? ' (Düşük Uzlaşı!)' : '';
+      el.valExpertOverlay.textContent = `Medyan: ${median > 0 ? '+' : ''}${median.toFixed(1)} • IQR: ${iqr.toFixed(1)}${iqrNote}`;
+      el.valExpertOverlay.className = `font-mono font-bold ${iqr >= 8 ? 'text-rose-500' : iqr >= 4 ? 'text-amber-500' : 'text-indigo-500'}`;
       recalculateAndRender();
     }
     [el.delphiEcon, el.delphiInfra, el.delphiGeo, el.delphiPol].forEach(inp => {
@@ -3044,6 +3046,8 @@
       params.set('day', simState.currentDay);
       const activePols = Object.keys(simState.policies).filter(k => simState.policies[k]);
       if (activePols.length) params.set('pol', activePols.join(','));
+      const dVals = [el.delphiEcon.value, el.delphiInfra.value, el.delphiGeo.value, el.delphiPol.value];
+      if (dVals.some(v => parseFloat(v) !== 0)) params.set('delphi', dVals.join(','));
       const newHash = '#' + params.toString();
       window.history.replaceState(null, '', newHash);
       if (navigator.clipboard) {
@@ -3068,6 +3072,16 @@
           simState.policies[k] = polSet.has(k);
           if (el[k]) el[k].checked = simState.policies[k];
         });
+      }
+      if (params.has('delphi')) {
+        const dArr = params.get('delphi').split(',');
+        if (dArr.length === 4) {
+          el.delphiEcon.value = parseFloat(dArr[0]) || 0;
+          el.delphiInfra.value = parseFloat(dArr[1]) || 0;
+          el.delphiGeo.value = parseFloat(dArr[2]) || 0;
+          el.delphiPol.value = parseFloat(dArr[3]) || 0;
+          updateDelphiConsensus();
+        }
       }
       el.inputSeismic.value = simState.inputs.seismicMw;
       el.inputDrought.value = simState.inputs.droughtPct;
