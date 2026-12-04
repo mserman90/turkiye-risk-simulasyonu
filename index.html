@@ -396,6 +396,15 @@
           <input id="inputPolicyLag" type="range" min="0" max="90" step="5" value="0" class="w-full" title="Politikaların krizden kaç gün sonra devreye gireceğini belirler" />
         </div>
 
+        <!-- Analist Nitel Risk Primi (Expert Judgment Overlay) -->
+        <div class="mb-3 p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <span class="font-semibold text-indigo-700 dark:text-indigo-300">Analist Nitel Risk Primi (Overlay)</span>
+            <span id="valExpertOverlay" class="font-mono font-bold text-indigo-500">0.0 Puan</span>
+          </div>
+          <input id="inputExpertOverlay" type="range" min="-15" max="15" step="0.5" value="0" class="w-full" title="Saha analisti nitel değerlendirme düzeltmesi (-15: Olumlu / +15: Ekstrem Risk)" />
+        </div>
+
         <div class="space-y-2.5 flex-1">
           <!-- Müdahale 1 -->
           <label class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 bg-slate-50/60 dark:bg-slate-850/60 cursor-pointer transition">
@@ -570,7 +579,9 @@
           <canvas id="timelineCanvas" class="w-full h-full block rounded-lg"></canvas>
         </div>
         <div id="sensitivityBar" class="mt-2 pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-500 dark:text-slate-400">
-          <span>Duyarlılık Analizi: <strong id="topDriverText" class="text-sky-600 dark:text-sky-400">Hesaplanıyor...</strong></span>
+          <span>Duyarlılık: <strong id="topDriverText" class="text-sky-600 dark:text-sky-400">Hesaplanıyor...</strong></span>
+          <span>Kuyruk (CVaR %95): <strong id="cvarText" class="text-rose-500">-</strong></span>
+          <span>Kurumsal/Dış Tampon: <strong id="instExtText" class="text-indigo-500">-</strong></span>
           <span id="earlyWarningBadge" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">ERKEN UYARI: STABİL</span>
         </div>
       </div>
@@ -1033,6 +1044,7 @@
         polBorderSupply: false
       },
       policyLagDays: 0,
+      expertOverlay: 0,
       calibration: {
         theta: 22,
         cascadeScale: 1.0,
@@ -1083,6 +1095,8 @@
       activePolicyCount: document.getElementById('activePolicyCount'),
       inputPolicyLag: document.getElementById('inputPolicyLag'),
       valPolicyLag: document.getElementById('valPolicyLag'),
+      inputExpertOverlay: document.getElementById('inputExpertOverlay'),
+      valExpertOverlay: document.getElementById('valExpertOverlay'),
       // Metrics
       metricResilience: document.getElementById('metricResilience'),
       badgeResilience: document.getElementById('badgeResilience'),
@@ -1113,6 +1127,8 @@
       timelineCanvas: document.getElementById('timelineCanvas'),
       chartContainer: document.getElementById('chartContainer'),
       topDriverText: document.getElementById('topDriverText'),
+      cvarText: document.getElementById('cvarText'),
+      instExtText: document.getElementById('instExtText'),
       earlyWarningBadge: document.getElementById('earlyWarningBadge'),
       eventLogContainer: document.getElementById('eventLogContainer'),
       logCount: document.getElementById('logCount'),
@@ -1222,7 +1238,7 @@
         const criticalCount = Object.values(S).filter(v => v > 55).length;
         const cascadePenalty = criticalCount >= 3 ? (criticalCount - 2) * 5.5 : 0;
 
-        const resilience = Math.max(2, Math.min(99, 100 - avgStress - cascadePenalty));
+        const resilience = Math.max(2, Math.min(99, 100 - avgStress - cascadePenalty - (simState.expertOverlay || 0)));
         const waterFoodSec = Math.max(2, Math.min(99, 100 - S.water * 0.92));
         const energyCont = Math.max(2, Math.min(99, 100 - S.energy * 0.94));
         const econCap = Math.max(3, Math.min(99, 100 - (S.socio * 0.65 + S.energy * 0.20 + S.seismic * 0.15)));
@@ -1325,6 +1341,10 @@
         const sorted = mcResilience[d].sort((a, b) => a - b);
         pt.metrics.resilienceP10 = sorted[Math.floor(mcRuns * 0.1)];
         pt.metrics.resilienceP90 = sorted[Math.floor(mcRuns * 0.9)];
+        // CVaR %95 (En kötü %5'lik kuyruk koşularının ortalaması)
+        const tailCount = Math.max(1, Math.floor(mcRuns * 0.05));
+        const tailAvg = sorted.slice(0, tailCount).reduce((a, b) => a + b, 0) / tailCount;
+        pt.metrics.resilienceCVaR95 = Math.max(2, tailAvg - (simState.expertOverlay || 0));
       });
 
       simState.timeline = timeline;
@@ -1859,6 +1879,18 @@
         { name: 'Sosyo-Ekonomi', val: last.socio * 0.25 }
       ].sort((a, b) => b.val - a.val);
       el.topDriverText.textContent = `${drivers[0].name} (Etki: ${drivers[0].val.toFixed(1)} puan)`;
+
+      // 3. Kuyruk Riski (CVaR %95) ve Kurumsal / Dış Finansman Tamponu
+      const curPt = tl[simState.currentDay] || tl[tl.length - 1];
+      if (el.cvarText && curPt.metrics.resilienceCVaR95 !== undefined) {
+        el.cvarText.textContent = `${curPt.metrics.resilienceCVaR95.toFixed(1)} puan`;
+      }
+      if (el.instExtText) {
+        const activePols = Object.values(simState.policies).filter(Boolean).length;
+        const instQuality = Math.max(5, Math.min(99, 72 + activePols * 4.5 - simState.policyLagDays * 0.25 - curPt.stress.socio * 0.35));
+        const extBuffer = Math.max(5, Math.min(99, 80 - (simState.inputs.globalShockPct || 0) * 0.55 - curPt.stress.energy * 0.25));
+        el.instExtText.textContent = `${instQuality.toFixed(0)} / ${extBuffer.toFixed(0)}`;
+      }
     }
 
     // Parametre değiştiğinde simülasyonu baştan hesapla ve mevcut günü güncelle
@@ -2191,15 +2223,23 @@
           if (aData.current && typeof aData.current.european_aqi === 'number') aqi = aData.current.european_aqi;
         }
 
-        // Fiziksel ve makro gözlemleri model girdilerine eşle
-        const estSeismic = maxMw >= 4.0 ? Math.min(7.8, Number(maxMw.toFixed(1))) : 0.0;
-        const estDrought = Math.max(5, Math.min(90, Math.round(45 - precip7d * 1.1)));
-        const estTempAnom = Math.max(1.0, Math.min(4.5, Number((1.2 + Math.max(0, (tempC - 16) * 0.08)).toFixed(1))));
         const fxStress = usdTry ? Math.min(20, Math.max(0, (usdTry - 30) * 0.6)) : 0;
         const aqiStress = aqi ? Math.min(10, Math.max(0, (aqi - 40) * 0.1)) : 0;
-        const estEnergy = Math.max(5, Math.min(60, Math.round(5 + (estTempAnom - 1.2) * 8 + fxStress + aqiStress)));
+        const rawSeismic = maxMw >= 4.0 ? Math.min(7.8, Number(maxMw.toFixed(1))) : 0.0;
+        const rawDrought = Math.max(5, Math.min(90, Math.round(45 - precip7d * 1.1)));
+        const rawTempAnom = Math.max(1.0, Math.min(4.5, Number((1.2 + Math.max(0, (tempC - 16) * 0.08)).toFixed(1))));
+        const rawEnergy = Math.max(5, Math.min(60, Math.round(5 + (rawTempAnom - 1.2) * 8 + fxStress + aqiStress)));
+
+        // Bayesci Güncelleme (Prior: mevcut durum, Likelihood: canlı API gözlemi -> Posterior)
+        const prior = simState.inputs;
+        const bayes = (p, obs, wObs = 0.45) => p * (1 - wObs) + obs * wObs;
+        const estSeismic = Number(bayes(prior.seismicMw, rawSeismic, 0.55).toFixed(1));
+        const estDrought = Math.round(bayes(prior.droughtPct, rawDrought, 0.45));
+        const estTempAnom = Number(bayes(prior.tempAnomaly, rawTempAnom, 0.45).toFixed(1));
+        const estEnergy = Math.round(bayes(prior.energyShockPct, rawEnergy, 0.45));
 
         simState.inputs = {
+          ...simState.inputs,
           seismicMw: estSeismic,
           droughtPct: estDrought,
           energyShockPct: estEnergy,
@@ -2209,13 +2249,13 @@
         el.inputDrought.value = estDrought;
         el.inputEnergyShock.value = estEnergy;
         el.inputTemp.value = estTempAnom;
-        if (el.activeScenarioBadge) el.activeScenarioBadge.textContent = 'Canlı API Verisi';
+        if (el.activeScenarioBadge) el.activeScenarioBadge.textContent = 'Bayesci Posterior (Canlı)';
         recalculateAndRender();
 
         const timeStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
         const fxText = usdTry ? ` • USD/TRY ${usdTry.toFixed(2)}` : '';
         const aqiText = aqi !== null ? ` • AQI ${aqi}` : '';
-        el.liveDataStatus.textContent = `Canlı (${timeStr}): Max ${maxMw.toFixed(1)} Mw • ${tempC.toFixed(1)}°C • 7g Yağış ${precip7d.toFixed(1)}mm${fxText}${aqiText}`;
+        el.liveDataStatus.textContent = `Bayes Posterior (${timeStr}): Max ${maxMw.toFixed(1)} Mw • ${tempC.toFixed(1)}°C • 7g Yağış ${precip7d.toFixed(1)}mm${fxText}${aqiText}`;
       } catch (err) {
         el.liveDataStatus.textContent = 'Canlı API erişilemedi (çevrimdışı veya ağ kısıtı). Manuel değerler korunuyor.';
       } finally {
@@ -2344,6 +2384,11 @@
     });
     el.inputPolicyLag.addEventListener('input', (e) => {
       simState.policyLagDays = parseInt(e.target.value, 10);
+      recalculateAndRender();
+    });
+    el.inputExpertOverlay.addEventListener('input', (e) => {
+      simState.expertOverlay = parseFloat(e.target.value);
+      el.valExpertOverlay.textContent = `${simState.expertOverlay > 0 ? '+' : ''}${simState.expertOverlay.toFixed(1)} Puan`;
       recalculateAndRender();
     });
 
