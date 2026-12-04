@@ -880,6 +880,10 @@
           <button onclick="runBacktest('marash2023')" id="btBtn-marash2023" class="px-3 py-1.5 rounded-xl border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 font-bold text-red-600 dark:text-red-400 transition">2023 Kahramanmaraş Depremleri</button>
           <button onclick="runBacktest('blackout2015')" id="btBtn-blackout2015" class="px-3 py-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 font-bold text-cyan-600 dark:text-cyan-400 transition">2015 Ulusal Blackout (TEİAŞ)</button>
           <button onclick="runBacktest('fx2018')" id="btBtn-fx2018" class="px-3 py-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 font-bold text-indigo-600 dark:text-indigo-400 transition">2018 Kur &amp; Finansal Şok</button>
+          <label class="px-3 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 font-bold text-emerald-600 dark:text-emerald-400 transition cursor-pointer" title="TEİAŞ, DSİ, TÜİK veya TCMB zaman serisi CSV dosyası yükleyin (Format: gun,deger)">
+            <span>+ Kurumsal CSV Yükle</span>
+            <input id="inputCustomCsv" type="file" accept=".csv,.txt" class="hidden" />
+          </label>
         </div>
         <div id="backtestSummary" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <!-- Dinamik RMSE, MAE ve kaynak özeti -->
@@ -1101,6 +1105,7 @@
       backtestTableBody: document.getElementById('backtestTableBody'),
       btnLoadBacktestScenario: document.getElementById('btnLoadBacktestScenario'),
       btnAutoCalibrate: document.getElementById('btnAutoCalibrate'),
+      inputCustomCsv: document.getElementById('inputCustomCsv'),
       btnThemeToggle: document.getElementById('btnThemeToggle'),
       iconSun: document.getElementById('iconSun'),
       iconMoon: document.getElementById('iconMoon')
@@ -2316,6 +2321,36 @@
       }
     });
     el.btnAutoCalibrate.addEventListener('click', autoCalibrateModel);
+
+    el.inputCustomCsv.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const lines = String(ev.target.result || '').split(/\r?\n/).filter(l => l.trim());
+        const pts = [];
+        lines.forEach(line => {
+          const parts = line.split(/[,;\t]/);
+          if (parts.length >= 2) {
+            const d = parseInt(parts[0].trim(), 10);
+            const v = parseFloat(parts[1].trim());
+            if (!isNaN(d) && !isNaN(v) && d >= 0 && d <= 365 && v >= 0 && v <= 100) {
+              pts.push({ day: d, observed: v });
+            }
+          }
+        });
+        if (pts.length >= 2) {
+          BACKTEST_DATASETS.customCsv = {
+            title: `Kurumsal Seri (${file.name})`,
+            source: `Özel CSV (${pts.length} nokta)`,
+            inputs: { ...simState.inputs },
+            points: pts
+          };
+          runBacktest('customCsv');
+        }
+      };
+      reader.readAsText(file);
+    });
 
     el.btnLoadBacktestScenario.addEventListener('click', () => {
       const ds = BACKTEST_DATASETS[activeBacktestKey];
