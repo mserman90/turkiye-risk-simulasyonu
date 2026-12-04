@@ -358,6 +358,20 @@
             <span>+4.5°C (Ekstrem)</span>
           </div>
         </div>
+
+        <!-- 5. Dışsal Küresel Şok Katmanı -->
+        <div class="space-y-1.5 pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
+          <div class="flex justify-between text-xs">
+            <span class="font-semibold">Küresel Emtia, Kur &amp; Ticaret Şoku</span>
+            <span id="valGlobalShock" class="font-mono font-bold text-indigo-500">%10</span>
+          </div>
+          <input id="inputGlobalShock" type="range" min="0" max="100" step="1" value="10" class="w-full" />
+          <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+            <span>%0 (Sakin)</span>
+            <span>%50 (Emtia/Kur)</span>
+            <span>%100 (Küresel Kriz)</span>
+          </div>
+        </div>
       </div>
 
       <!-- Stratejik Politika Müdahaleleri (Sönümleyiciler) -->
@@ -1006,7 +1020,8 @@
         seismicMw: 0.0,      // 0 - 7.8 Mw
         droughtPct: 15,      // 0 - 100 %
         energyShockPct: 5,   // 0 - 100 %
-        tempAnomaly: 1.4     // 1.0 - 4.5 °C
+        tempAnomaly: 1.4,    // 1.0 - 4.5 °C
+        globalShockPct: 10   // 0 - 100 % (Küresel emtia/kur/ticaret)
       },
       // Aktif politika müdahaleleri
       policies: {
@@ -1048,6 +1063,8 @@
       inputDrought: document.getElementById('inputDrought'),
       inputEnergyShock: document.getElementById('inputEnergyShock'),
       inputTemp: document.getElementById('inputTemp'),
+      inputGlobalShock: document.getElementById('inputGlobalShock'),
+      valGlobalShock: document.getElementById('valGlobalShock'),
       btnFetchLive: document.getElementById('btnFetchLive'),
       liveDataStatus: document.getElementById('liveDataStatus'),
       activeScenarioBadge: document.getElementById('activeScenarioBadge'),
@@ -1257,9 +1274,10 @@
         S.water = S.water + incomingCascade.water * 0.85 + harvestLoad - (S.water * waterRecovery);
         S.water = Math.max(0, Math.min(100, S.water));
 
-        // 5. Sosyo-Ekonomi & Tedarik Zinciri (tüm krizlerin birikimli sonucu)
+        // 5. Sosyo-Ekonomi & Tedarik Zinciri (yerel krizler + dışsal küresel emtia/kur/ticaret şoku)
+        const globalForcing = (simState.inputs.globalShockPct || 0) * 0.012;
         const socioRecovery = ((pol.polDecentralize ? 0.032 : 0.016) + ((pol.polCyberFin && day >= simState.policyLagDays) ? 0.012 : 0) + ((pol.polBorderSupply && day >= simState.policyLagDays) ? 0.010 : 0)) * recScale;
-        S.socio = S.socio + incomingCascade.socio * 0.90 - (S.socio * socioRecovery);
+        S.socio = S.socio + incomingCascade.socio * 0.90 + globalForcing - (S.socio * socioRecovery);
         S.socio = Math.max(0, Math.min(100, S.socio));
       }
 
@@ -1849,6 +1867,7 @@
       el.valDrought.textContent = `%${simState.inputs.droughtPct}`;
       el.valEnergyShock.textContent = `%${simState.inputs.energyShockPct}`;
       el.valTemp.textContent = `+${simState.inputs.tempAnomaly.toFixed(1)} °C`;
+      el.valGlobalShock.textContent = `%${simState.inputs.globalShockPct || 0}`;
 
       const activePolCount = Object.values(simState.policies).filter(Boolean).length;
       el.activePolicyCount.textContent = `${activePolCount}/6 Aktif`;
@@ -2300,6 +2319,10 @@
     });
     el.inputTemp.addEventListener('input', (e) => {
       simState.inputs.tempAnomaly = parseFloat(e.target.value);
+      recalculateAndRender();
+    });
+    el.inputGlobalShock.addEventListener('input', (e) => {
+      simState.inputs.globalShockPct = parseInt(e.target.value, 10);
       recalculateAndRender();
     });
 
