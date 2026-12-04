@@ -163,6 +163,10 @@
 
       <!-- Sağ: CSV İndir, Metodoloji Modal & Tema Seçici -->
       <div class="flex items-center gap-2">
+        <button id="btnShareUrl" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300/70 dark:border-slate-700 text-xs font-semibold transition" title="Mevcut senaryo ve politikaları URL olarak kopyala">
+          <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          <span id="txtShareUrl" class="hidden sm:inline">Paylaş</span>
+        </button>
         <button id="btnExportCsv" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300/70 dark:border-slate-700 text-xs font-semibold transition" title="365 Günlük Simülasyon Verisini CSV Olarak İndir">
           <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
           <span class="hidden sm:inline">CSV</span>
@@ -999,6 +1003,8 @@
       btnStep: document.getElementById('btnStep'),
       btnStep7: document.getElementById('btnStep7'),
       btnSpeed: document.getElementById('btnSpeed'),
+      btnShareUrl: document.getElementById('btnShareUrl'),
+      txtShareUrl: document.getElementById('txtShareUrl'),
       btnExportCsv: document.getElementById('btnExportCsv'),
       // Inputs
       inputSeismic: document.getElementById('inputSeismic'),
@@ -2242,8 +2248,52 @@
       renderTimelineChart();
     });
 
+    el.btnShareUrl.addEventListener('click', () => {
+      const params = new URLSearchParams();
+      params.set('seismic', simState.inputs.seismicMw);
+      params.set('drought', simState.inputs.droughtPct);
+      params.set('energy', simState.inputs.energyShockPct);
+      params.set('temp', simState.inputs.tempAnomaly);
+      params.set('lag', simState.policyLagDays);
+      params.set('day', simState.currentDay);
+      const activePols = Object.keys(simState.policies).filter(k => simState.policies[k]);
+      if (activePols.length) params.set('pol', activePols.join(','));
+      const newHash = '#' + params.toString();
+      window.history.replaceState(null, '', newHash);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(window.location.href).catch(() => {});
+      }
+      el.txtShareUrl.textContent = 'Kopyalandı!';
+      setTimeout(() => { el.txtShareUrl.textContent = 'Paylaş'; }, 1800);
+    });
+
+    function loadScenarioFromHash() {
+      if (!window.location.hash || window.location.hash.length < 2) return;
+      const params = new URLSearchParams(window.location.hash.slice(1));
+      if (params.has('seismic')) simState.inputs.seismicMw = parseFloat(params.get('seismic')) || 0;
+      if (params.has('drought')) simState.inputs.droughtPct = parseInt(params.get('drought'), 10) || 0;
+      if (params.has('energy')) simState.inputs.energyShockPct = parseInt(params.get('energy'), 10) || 0;
+      if (params.has('temp')) simState.inputs.tempAnomaly = parseFloat(params.get('temp')) || 1.4;
+      if (params.has('lag')) simState.policyLagDays = parseInt(params.get('lag'), 10) || 0;
+      if (params.has('day')) simState.currentDay = parseInt(params.get('day'), 10) || 0;
+      if (params.has('pol')) {
+        const polSet = new Set(params.get('pol').split(','));
+        Object.keys(simState.policies).forEach(k => {
+          simState.policies[k] = polSet.has(k);
+          if (el[k]) el[k].checked = simState.policies[k];
+        });
+      }
+      el.inputSeismic.value = simState.inputs.seismicMw;
+      el.inputDrought.value = simState.inputs.droughtPct;
+      el.inputEnergyShock.value = simState.inputs.energyShockPct;
+      el.inputTemp.value = simState.inputs.tempAnomaly;
+      el.inputPolicyLag.value = simState.policyLagDays;
+      if (el.activeScenarioBadge) el.activeScenarioBadge.textContent = 'Paylaşılan Senaryo';
+    }
+
     // Başlangıç Yüklemesi
     document.addEventListener('DOMContentLoaded', () => {
+      loadScenarioFromHash();
       recalculateAndRender();
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
