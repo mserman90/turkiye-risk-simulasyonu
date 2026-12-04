@@ -233,6 +233,14 @@
             <div class="text-xs font-bold text-sky-600 dark:text-sky-400 group-hover:translate-x-0.5 transition-transform">Karadeniz / Altyapı Şoku</div>
             <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">%38 Şebeke &amp; Lojistik Kesinti</div>
           </button>
+          <button onclick="applyScenario('finshock')" class="p-2.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-left transition group">
+            <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">Finansal &amp; Döviz Şoku</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Likidite Sıkışması &amp; İthalat Darboğazı</div>
+          </button>
+          <button onclick="applyScenario('stagflation')" class="p-2.5 rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/10 hover:bg-fuchsia-500/20 text-left transition group">
+            <div class="text-xs font-bold text-fuchsia-600 dark:text-fuchsia-400 group-hover:translate-x-0.5 transition-transform">Stagflasyon &amp; Gıda Krizi</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">%65 Kuraklık + %48 Enerji Baskısı</div>
+          </button>
           <button onclick="applyScenario('reset')" class="p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-left transition group">
             <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform">Sıfırla / Normal Durum</div>
             <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Bazal Denge Parametreleri</div>
@@ -1784,6 +1792,8 @@
       anatolia: 'İç Anadolu / Konya',
       southeast: 'Güneydoğu / Fırat-Dicle',
       blacksea: 'Karadeniz / Altyapı Şoku',
+      finshock: 'Finansal & Döviz Şoku',
+      stagflation: 'Stagflasyon & Gıda Krizi',
       reset: 'Bazal Denge (Normal)'
     };
 
@@ -1813,6 +1823,12 @@
       } else if (type === 'blacksea') {
         simState.inputs = { seismicMw: 0.0, droughtPct: 10, energyShockPct: 38, tempAnomaly: 2.1 };
         simState.currentDay = 30;
+      } else if (type === 'finshock') {
+        simState.inputs = { seismicMw: 0.0, droughtPct: 25, energyShockPct: 55, tempAnomaly: 1.7 };
+        simState.currentDay = 45;
+      } else if (type === 'stagflation') {
+        simState.inputs = { seismicMw: 0.0, droughtPct: 65, energyShockPct: 48, tempAnomaly: 2.6 };
+        simState.currentDay = 90;
       } else if (type === 'reset') {
         simState.inputs = { seismicMw: 0.0, droughtPct: 15, energyShockPct: 5, tempAnomaly: 1.4 };
         simState.policies = { polIrrigation: false, polMicrogrid: false, polDecentralize: false, polDesalination: false };
