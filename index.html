@@ -665,6 +665,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             365 Günlük Sistemik Evrim Projeksiyonu
+            <span id="chartHoverReadout" class="ml-2 font-mono text-[10px] font-normal text-sky-600 dark:text-sky-400"></span>
           </h3>
           <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono">
             <span class="flex items-center gap-1 text-emerald-500"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Dayanıklılık</span>
@@ -1839,6 +1840,22 @@
       drawSeries(pt => pt.metrics.migrationPressure, '#f43f5e', 1.8);
       drawSeries(pt => pt.metrics.resilience, '#10b981', 2.8);
 
+      // Policy Lag (Müdahale Gecikmesi) Dikey İşaret Çizgisi
+      if (simState.policyLagDays > 0) {
+        const lagX = pad.left + (simState.policyLagDays / 365) * plotW;
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(lagX, pad.top);
+        ctx.lineTo(lagX, pad.top + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#10b981';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Lag:${simState.policyLagDays}G`, lagX + 3, pad.top + 8);
+      }
+
       // Mevcut Gün İmleci (Dikey Çizgi)
       const curX = pad.left + (simState.currentDay / 365) * plotW;
       ctx.strokeStyle = '#38bdf8';
@@ -2923,6 +2940,23 @@
       el.iconSun.classList.toggle('hidden', !isDark);
       el.iconMoon.classList.toggle('hidden', isDark);
       renderTimelineChart();
+    });
+
+    // Grafik üzerinde fareyle gün değeri okuma
+    el.timelineCanvas.addEventListener('mousemove', (e) => {
+      const rect = el.timelineCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const plotW = rect.width - 34 - 16;
+      const day = Math.max(0, Math.min(365, Math.round(((x - 34) / plotW) * 365)));
+      const pt = simState.timeline[day];
+      const readout = document.getElementById('chartHoverReadout');
+      if (pt && readout) {
+        readout.textContent = `| ${day}.G: Day.${pt.metrics.resilience.toFixed(1)} • Su ${pt.metrics.waterFoodSec.toFixed(0)} • Enj ${pt.metrics.energyCont.toFixed(0)} • Göç %${pt.metrics.migrationPressure.toFixed(0)}`;
+      }
+    });
+    el.timelineCanvas.addEventListener('mouseleave', () => {
+      const readout = document.getElementById('chartHoverReadout');
+      if (readout) readout.textContent = '';
     });
 
     // Pencere yeniden boyutlandırıldığında Canvas grafiğini yeniden çiz
