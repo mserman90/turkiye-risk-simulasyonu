@@ -436,45 +436,40 @@
         </div>
       </div>
 
-      <!-- Alt Bölüm: Zaman Çizelgesi Grafiği (Canvas) & Kaskat Olay Günlüğü -->
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 xl:h-[310px]">
+      <!-- Kaskat Olay & Eşik Günlüğü (Sağdan Sola Kayan Şerit - 365 Günlük Grafiğin Üstünde) -->
+      <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel px-4 py-2.5 shadow-sm flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            Kaskat Olay &amp; Eşik Günlüğü
+          </h3>
+          <span id="logCount" class="text-[10px] font-mono text-slate-400">0 Eşik Kaydı</span>
+        </div>
+        <div id="eventLogContainer" class="flex items-center gap-3 overflow-x-auto pb-1 text-xs font-mono scroll-smooth">
+          <!-- Dinamik olay kayıtları sağdan sola akacak -->
+        </div>
+      </div>
 
-        <!-- Zaman Serisi Grafiği (7 birim) -->
-        <div class="xl:col-span-7 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-4 shadow-sm flex flex-col">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              365 Günlük Sistemik Evrim Projeksiyonu
-            </h3>
-            <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono">
-              <span class="flex items-center gap-1 text-emerald-500"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Dayanıklılık</span>
-              <span class="flex items-center gap-1 text-sky-500"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Su/Gıda</span>
-              <span class="flex items-center gap-1 text-amber-500"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Enerji</span>
-              <span class="flex items-center gap-1 text-rose-500"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Göç Baskısı</span>
-            </div>
-          </div>
-          <div class="relative flex-1 min-h-[200px] w-full" id="chartContainer">
-            <canvas id="timelineCanvas" class="w-full h-full block rounded-lg"></canvas>
-          </div>
-          <div id="sensitivityBar" class="mt-2 pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-500 dark:text-slate-400">
-            <span>Duyarlılık Analizi: <strong id="topDriverText" class="text-sky-600 dark:text-sky-400">Hesaplanıyor...</strong></span>
-            <span id="earlyWarningBadge" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">ERKEN UYARI: STABİL</span>
+      <!-- Zaman Serisi Grafiği (Tam Genişlik) -->
+      <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-4 shadow-sm flex flex-col h-[300px]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            365 Günlük Sistemik Evrim Projeksiyonu
+          </h3>
+          <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono">
+            <span class="flex items-center gap-1 text-emerald-500"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Dayanıklılık</span>
+            <span class="flex items-center gap-1 text-sky-500"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Su/Gıda</span>
+            <span class="flex items-center gap-1 text-amber-500"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Enerji</span>
+            <span class="flex items-center gap-1 text-rose-500"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Göç Baskısı</span>
           </div>
         </div>
-
-        <!-- Kaskat Olay Günlüğü (5 birim) -->
-        <div class="xl:col-span-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-4 shadow-sm flex flex-col h-full min-h-[240px]">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-              Kaskat Olay & Eşik Günlüğü
-            </h3>
-            <span id="logCount" class="text-[10px] font-mono text-slate-400">0 Kayıt</span>
-          </div>
-          <div id="eventLogContainer" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs font-mono">
-            <!-- Dinamik olay kayıtları buraya eklenecek -->
-          </div>
+        <div class="relative flex-1 min-h-[200px] w-full" id="chartContainer">
+          <canvas id="timelineCanvas" class="w-full h-full block rounded-lg"></canvas>
         </div>
-
+        <div id="sensitivityBar" class="mt-2 pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-500 dark:text-slate-400">
+          <span>Duyarlılık Analizi: <strong id="topDriverText" class="text-sky-600 dark:text-sky-400">Hesaplanıyor...</strong></span>
+          <span id="earlyWarningBadge" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">ERKEN UYARI: STABİL</span>
+        </div>
       </div>
 
       <!-- İnteraktif Nedensellik ve Kaskat Ağ Haritası -->
@@ -1495,43 +1490,43 @@
 
     let lastRenderedEventCount = -1;
 
-    // Kaskat Olay Günlüğünü Güncelle (Zamanla uyumlu akış)
+    // Kaskat Olay Günlüğünü Güncelle (Sağdan sola zamanla uyumlu yatay akış)
     function renderEventLogs(day) {
       const visibleEvents = simState.events.filter(ev => ev.day <= day);
       el.logCount.textContent = `${visibleEvents.length} Eşik Kaydı`;
 
-      if (visibleEvents.length === lastRenderedEventCount && visibleEvents.length > 0) {
-        return;
-      }
-      lastRenderedEventCount = visibleEvents.length;
+      if (visibleEvents.length !== lastRenderedEventCount || visibleEvents.length === 0) {
+        lastRenderedEventCount = visibleEvents.length;
 
-      if (visibleEvents.length === 0) {
-        el.eventLogContainer.innerHTML = `
-          <div class="p-3 rounded-xl bg-slate-100/70 dark:bg-slate-850/70 text-slate-500 dark:text-slate-400 text-[11px]">
-            ${day}. güne kadar kritik kaskat eşiği aşılmadı. Sistem dengede seyrediyor.
-          </div>
-        `;
-        return;
-      }
-
-      // En güncel olay en üstte
-      const sorted = [...visibleEvents].reverse();
-      el.eventLogContainer.innerHTML = sorted.map((ev, idx) => {
-        const isCrit = ev.severity === 'crit';
-        const borderClass = isCrit ? 'border-rose-500/40 bg-rose-500/10' : 'border-amber-500/40 bg-amber-500/10';
-        const badgeClass = isCrit ? 'bg-rose-500 text-white' : 'bg-amber-500 text-slate-950';
-        const highlight = idx === 0 ? 'ring-1 ring-sky-400/50' : '';
-        return `
-          <div class="p-2.5 rounded-xl border ${borderClass} ${highlight} transition-all duration-300">
-            <div class="flex items-center justify-between mb-1">
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${badgeClass}">${ev.day}. GÜN</span>
-              <span class="text-[9px] font-bold ${isCrit ? 'text-rose-500' : 'text-amber-500'}">${isCrit ? 'KRİTİK KASKAT' : 'UYARI EŞİĞİ'}</span>
+        if (visibleEvents.length === 0) {
+          el.eventLogContainer.innerHTML = `
+            <div class="px-3 py-1.5 rounded-xl bg-slate-100/70 dark:bg-slate-850/70 text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
+              ${day}. güne kadar kritik kaskat eşiği aşılmadı. Sistem dengede seyrediyor.
             </div>
-            <p class="text-[11px] leading-snug text-slate-700 dark:text-slate-200">${ev.msg}</p>
-          </div>
-        `;
-      }).join('');
-      el.eventLogContainer.scrollTop = 0;
+          `;
+          return;
+        }
+
+        // Kronolojik sırayla soldan sağa diz; zaman ilerledikçe sağdan sola kayar
+        el.eventLogContainer.innerHTML = visibleEvents.map((ev, idx) => {
+          const isCrit = ev.severity === 'crit';
+          const borderClass = isCrit ? 'border-rose-500/40 bg-rose-500/10' : 'border-amber-500/40 bg-amber-500/10';
+          const badgeClass = isCrit ? 'bg-rose-500 text-white' : 'bg-amber-500 text-slate-950';
+          const highlight = idx === visibleEvents.length - 1 ? 'ring-1 ring-sky-400/60' : '';
+          return `
+            <div class="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-xl border ${borderClass} ${highlight} whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${badgeClass}">${ev.day}. GÜN</span>
+              <span class="text-[11px] text-slate-700 dark:text-slate-200">${ev.msg}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Zaman ilerledikçe şeridi sağdan sola kaydır
+      const maxScroll = el.eventLogContainer.scrollWidth - el.eventLogContainer.clientWidth;
+      if (maxScroll > 0) {
+        el.eventLogContainer.scrollLeft = Math.round((day / 365) * maxScroll);
+      }
     }
 
     // Üst Metrik Kartlarını Güncelle
