@@ -367,7 +367,7 @@
           <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Gıda & Su Güvenliği</div>
           <div class="flex items-baseline justify-between mt-1">
             <span id="metricWaterFood" class="text-2xl font-extrabold font-mono text-sky-500">84.0</span>
-            <span class="text-[10px] font-mono text-slate-400">/100</span>
+            <span id="estWaterDam" class="text-[10px] font-mono text-slate-400">~%84 Baraj</span>
           </div>
           <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2.5 overflow-hidden">
             <div id="barWaterFood" class="h-full bg-sky-500 transition-all duration-300" style="width: 84%"></div>
@@ -379,7 +379,7 @@
           <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Enerji Sürekliliği</div>
           <div class="flex items-baseline justify-between mt-1">
             <span id="metricEnergy" class="text-2xl font-extrabold font-mono text-amber-500">91.5</span>
-            <span class="text-[10px] font-mono text-slate-400">/100</span>
+            <span id="estEnergyGw" class="text-[10px] font-mono text-slate-400">~4.2 GW Açık</span>
           </div>
           <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2.5 overflow-hidden">
             <div id="barEnergy" class="h-full bg-amber-500 transition-all duration-300" style="width: 91.5%"></div>
@@ -391,7 +391,7 @@
           <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Ekonomik Kapasite</div>
           <div class="flex items-baseline justify-between mt-1">
             <span id="metricEconomy" class="text-2xl font-extrabold font-mono text-indigo-500">89.0</span>
-            <span class="text-[10px] font-mono text-slate-400">/100</span>
+            <span id="estEconGdp" class="text-[10px] font-mono text-slate-400">~-%3.5 GSYİH</span>
           </div>
           <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full mt-2.5 overflow-hidden">
             <div id="barEconomy" class="h-full bg-indigo-500 transition-all duration-300" style="width: 89%"></div>
@@ -633,10 +633,19 @@
         </div>
 
         <div>
-          <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1">3. Ulusal Dayanıklılık Endeksi Hesaplaması</h4>
+          <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1">3. Ulusal Dayanıklılık Endeksi ve Belirsizlik Bandı</h4>
           <p>
-            Bileşik Ulusal Dayanıklılık Endeksi; tüm alt sistemlerin ağırlıklı sağlık ortalaması ile sistemik korelasyon cezasının birleşimidir. Çoklu sistemler eş zamanlı olarak %65 kritik eşiğini geçtiğinde (Kaskat Kilitlenme), toplam dayanıklılık doğrusal olmayan biçimde düşer ve varoluşsal kriz alarmı tetiklenir.
+            Bileşik Ulusal Dayanıklılık Endeksi; tüm alt sistemlerin ağırlıklı sağlık ortalaması ile sistemik korelasyon cezasının birleşimidir. Çoklu sistemler eş zamanlı olarak %55 kritik eşiğini geçtiğinde (Kaskat Kilitlenme), toplam dayanıklılık doğrusal olmayan biçimde düşer ve varoluşsal kriz alarmı tetiklenir. Grafikteki gölgeli yeşil alan, kaskat ve toparlanma parametrelerindeki ±%14 belirsizliği yansıtan <strong>40 koşuluk Monte Carlo P10–P90 güven aralığını</strong> gösterir.
           </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+          <h4 class="font-bold text-sm text-amber-600 dark:text-amber-400 mb-1">4. Bilimsel Kapsam, Kalibrasyon ve Sınırlılıklar</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Kavramsal Kalibrasyon:</strong> Kaskat ağırlık katsayıları (<span class="font-mono">W_{ji}</span>) ve toparlanma hızları; AFAD, TEİAŞ, DSİ ve IPCC literatüründeki nedensellik yönleriyle uyumlu ancak doğrudan ampirik regresyonla kalibre edilmemiş temsili (stylized) parametrelerdir.</li>
+            <li><strong>Fiziksel Birim Eşlemesi:</strong> 0–100 arası normalize edilmiş stres indeksleri; kartlarda yaklaşık fiziksel göstergelere (Baraj doluluğu %, ~52 GW puant yük üzerinden GW arz açığı, ~%38 azami GSYİH daralma bandı ve ~14.5M Marmara nüfusu üzerinden iç göç baskısı) eşlenmiştir.</li>
+            <li><strong>Kullanım Amacı:</strong> Bu araç kesin bir öngörü motoru değil; politika müdahalelerinin kaskat yayılım üzerindeki göreceli etkisini test eden bir <em>what-if</em> karar destek simülasyonudur.</li>
+          </ul>
         </div>
       </div>
 
@@ -772,10 +781,13 @@
       badgeResilience: document.getElementById('badgeResilience'),
       barResilience: document.getElementById('barResilience'),
       metricWaterFood: document.getElementById('metricWaterFood'),
+      estWaterDam: document.getElementById('estWaterDam'),
       barWaterFood: document.getElementById('barWaterFood'),
       metricEnergy: document.getElementById('metricEnergy'),
+      estEnergyGw: document.getElementById('estEnergyGw'),
       barEnergy: document.getElementById('barEnergy'),
       metricEconomy: document.getElementById('metricEconomy'),
+      estEconGdp: document.getElementById('estEconGdp'),
       barEconomy: document.getElementById('barEconomy'),
       metricMigration: document.getElementById('metricMigration'),
       estMigrants: document.getElementById('estMigrants'),
@@ -938,6 +950,50 @@
         S.socio = S.socio + incomingCascade.socio * 0.90 - (S.socio * socioRecovery);
         S.socio = Math.max(0, Math.min(100, S.socio));
       }
+
+      // Monte Carlo Belirsizlik Bandı (P10 - P90, 40 stokastik koşu)
+      const mcRuns = 40;
+      const mcResilience = Array.from({ length: 366 }, () => []);
+      for (let r = 0; r < mcRuns; r++) {
+        // Deterministik tekrarlanabilirlik için basit LCG/sinüs tabanlı gürültü
+        const seed = (r + 1) * 13.37;
+        const jitter = (idx) => 1 + 0.14 * Math.sin(seed * (idx + 1.7));
+        let mS = {
+          seismic: baseSeismicStress,
+          climate: baseClimateStress,
+          energy: Math.min(100, energyShockPct * 0.85),
+          water: Math.min(100, droughtPct * 0.45 + tempStress * 0.2),
+          socio: Math.min(100, baseSeismicStress * 0.25 + energyShockPct * 0.15)
+        };
+        for (let d = 0; d <= 365; d++) {
+          const avgSt = (mS.seismic * 0.15 + mS.climate * 0.15 + mS.energy * 0.22 + mS.water * 0.23 + mS.socio * 0.25);
+          const critC = Object.values(mS).filter(v => v > 55).length;
+          const pen = critC >= 3 ? (critC - 2) * 5.5 : 0;
+          mcResilience[d].push(Math.max(2, Math.min(99, 100 - avgSt - pen)));
+
+          const inc = { seismic: 0, climate: 0, energy: 0, water: 0, socio: 0 };
+          EDGES_META.forEach((edge, eIdx) => {
+            const exc = Math.max(0, mS[edge.from] - 22);
+            const damp = pol[edge.policy] ? (1 - edge.damping) : 1.0;
+            inc[edge.to] += exc * edge.weight * jitter(eIdx) * damp * 0.042;
+          });
+          const sDec = (pol.polDecentralize ? 0.018 : 0.011) * jitter(11);
+          mS.seismic = Math.max(baseSeismicStress * 0.18, mS.seismic * (1 - sDec));
+          const sWave = Math.sin((d / 365) * Math.PI) * (droughtPct * 0.14);
+          mS.climate += (Math.min(100, baseClimateStress + sWave) - mS.climate) * 0.05;
+          const eRec = (pol.polMicrogrid ? 0.048 : 0.026) * jitter(12);
+          mS.energy = Math.max(0, Math.min(100, mS.energy + inc.energy + (energyShockPct * 0.85 - mS.energy) * 0.04 - (mS.energy * eRec * 0.45)));
+          const wRec = ((pol.polIrrigation ? 0.022 : 0.008) + (pol.polDesalination ? 0.015 : 0)) * jitter(13);
+          mS.water = Math.max(0, Math.min(100, mS.water + inc.water * 0.85 - (mS.water * wRec)));
+          const soRec = (pol.polDecentralize ? 0.032 : 0.016) * jitter(14);
+          mS.socio = Math.max(0, Math.min(100, mS.socio + inc.socio * 0.90 - (mS.socio * soRec)));
+        }
+      }
+      timeline.forEach((pt, d) => {
+        const sorted = mcResilience[d].sort((a, b) => a - b);
+        pt.metrics.resilienceP10 = sorted[Math.floor(mcRuns * 0.1)];
+        pt.metrics.resilienceP90 = sorted[Math.floor(mcRuns * 0.9)];
+      });
 
       simState.timeline = timeline;
       simState.events = events;
@@ -1187,6 +1243,26 @@
         ctx.stroke();
       };
 
+      // Monte Carlo P10-P90 Belirsizlik Bandı (Dayanıklılık)
+      if (simState.timeline.length > 0 && simState.timeline[0].metrics.resilienceP10 !== undefined) {
+        ctx.fillStyle = isDark ? 'rgba(16, 185, 129, 0.14)' : 'rgba(16, 185, 129, 0.18)';
+        ctx.beginPath();
+        simState.timeline.forEach((pt, idx) => {
+          const x = pad.left + (pt.day / 365) * plotW;
+          const y = pad.top + plotH - (pt.metrics.resilienceP90 / 100) * plotH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        for (let idx = simState.timeline.length - 1; idx >= 0; idx--) {
+          const pt = simState.timeline[idx];
+          const x = pad.left + (pt.day / 365) * plotW;
+          const y = pad.top + plotH - (pt.metrics.resilienceP10 / 100) * plotH;
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
       drawSeries(pt => pt.metrics.waterFoodSec, '#0ea5e9', 1.8);
       drawSeries(pt => pt.metrics.energyCont, '#f59e0b', 1.8);
       drawSeries(pt => pt.metrics.migrationPressure, '#f43f5e', 1.8);
@@ -1275,12 +1351,17 @@
 
       el.metricWaterFood.textContent = m.waterFoodSec.toFixed(1);
       el.barWaterFood.style.width = `${m.waterFoodSec}%`;
+      el.estWaterDam.textContent = `~%${Math.round(m.waterFoodSec)} Baraj`;
 
       el.metricEnergy.textContent = m.energyCont.toFixed(1);
       el.barEnergy.style.width = `${m.energyCont}%`;
+      const gwDeficit = (((100 - m.energyCont) / 100) * 52).toFixed(1);
+      el.estEnergyGw.textContent = `~${gwDeficit} GW Açık`;
 
       el.metricEconomy.textContent = m.econCap.toFixed(1);
       el.barEconomy.style.width = `${m.econCap}%`;
+      const gdpLoss = (((100 - m.econCap) / 100) * 38).toFixed(1);
+      el.estEconGdp.textContent = `~-%${gdpLoss} GSYİH`;
 
       el.metricMigration.textContent = `${m.migrationPressure.toFixed(1)}%`;
       el.barMigration.style.width = `${m.migrationPressure}%`;
