@@ -672,6 +672,36 @@
           </div>
           <div id="ioSectorsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px] font-mono"></div>
         </div>
+
+        <!-- Dünya Bankası CSE: Finansal İstikrar & Bankacılık Stres Testi -->
+        <div class="mt-3 rounded-xl bg-slate-50/90 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Finansal İstikrar &amp; Bankacılık Stres Testi (CSE)</span>
+            <span id="cseStatusBadge" class="text-[10px] font-mono font-bold text-emerald-500">SİSTEMİK LİKİDİTE: SAĞLAM</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] font-mono">
+            <div class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60" title="Sermaye Yeterlilik Oranı (Basel/BDDK Eşiği: %12.0)">
+              <div class="text-slate-500 dark:text-slate-400">CAR (Sermaye)</div>
+              <div id="cseCarVal" class="text-sm font-extrabold text-emerald-500 mt-0.5">%17.5</div>
+              <div class="text-[9px] text-slate-400">Sınır: ≥%12.0</div>
+            </div>
+            <div class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60" title="Likidite Karşılama Oranı (Yasal Eşik: %100)">
+              <div class="text-slate-500 dark:text-slate-400">LCR (Likidite)</div>
+              <div id="cseLcrVal" class="text-sm font-extrabold text-emerald-500 mt-0.5">%145</div>
+              <div class="text-[9px] text-slate-400">Sınır: ≥%100</div>
+            </div>
+            <div class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60" title="Takipteki Krediler Oranı">
+              <div class="text-slate-500 dark:text-slate-400">NPL (Batık Kredi)</div>
+              <div id="cseNplVal" class="text-sm font-extrabold text-emerald-500 mt-0.5">%2.1</div>
+              <div class="text-[9px] text-slate-400">Kritik: &gt;%8.0</div>
+            </div>
+            <div class="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60" title="TCMB Son Kredi Mercii (LOLR) ve TMSF Tasfiye Kapasitesi">
+              <div class="text-slate-500 dark:text-slate-400">TCMB / TMSF Tampon</div>
+              <div id="cseBufferVal" class="text-sm font-extrabold text-emerald-500 mt-0.5">82/100</div>
+              <div class="text-[9px] text-slate-400">LOLR &amp; Mevduat Sig.</div>
+            </div>
+          </div>
+        </div>
       </div>
 
     </section>
@@ -1116,6 +1146,11 @@
       turkeyProvincesSvg: document.getElementById('turkeyProvincesSvg'),
       provinceHoverInfo: document.getElementById('provinceHoverInfo'),
       ioSectorsGrid: document.getElementById('ioSectorsGrid'),
+      cseStatusBadge: document.getElementById('cseStatusBadge'),
+      cseCarVal: document.getElementById('cseCarVal'),
+      cseLcrVal: document.getElementById('cseLcrVal'),
+      cseNplVal: document.getElementById('cseNplVal'),
+      cseBufferVal: document.getElementById('cseBufferVal'),
       // SVG & Inspector
       edgesLayer: document.getElementById('edgesLayer'),
       nodesLayer: document.getElementById('nodesLayer'),
@@ -1736,6 +1771,8 @@
       renderProvincesMap(dayData.stress);
       // Sektörel Girdi-Çıktı (Leontief I-O) Güncellemesi
       renderInputOutputSectors(dayData.stress);
+      // Dünya Bankası CSE: Finansal İstikrar & Bankacılık Stres Testi
+      renderCseStressTest(dayData.stress);
     }
 
     // 81 İl Koordinatları [İl, Bölge Kodu (m:Marmara, e:Ege, i:İç Anadolu, a:Akdeniz, k:Karadeniz, d:Doğu, g:Güneydoğu), Boylam, Enlem]
@@ -1832,6 +1869,41 @@
         const cls = loss >= 35 ? 'text-rose-500 border-rose-500/30 bg-rose-500/10' : loss >= 18 ? 'text-amber-500 border-amber-500/30 bg-amber-500/10' : 'text-emerald-500 border-emerald-500/30 bg-emerald-500/10';
         return `<div class="p-2 rounded-lg border ${cls} flex flex-col justify-between"><span class="text-slate-600 dark:text-slate-300 font-sans font-bold text-[10px]">${name}</span><span class="font-extrabold text-xs mt-0.5">-%${loss.toFixed(1)}</span></div>`;
       }).join('');
+    }
+
+    function renderCseStressTest(s) {
+      if (!el.cseCarVal) return;
+      const pol = simState.policies;
+      const gShock = simState.inputs.globalShockPct || 0;
+      const finBuffer = pol.polCyberFin ? 0.68 : 1.0;
+
+      const npl = Math.min(28, 2.1 + (s.socio * 0.14 + s.energy * 0.05 + gShock * 0.04) * finBuffer);
+      const car = Math.max(4.5, 17.5 - (npl - 2.1) * 0.48 - (gShock * 0.025 * finBuffer));
+      const lcr = Math.max(45, 145 - (s.socio * 0.65 + gShock * 0.38) * finBuffer);
+      const buffer = Math.max(5, Math.min(99, 88 - gShock * 0.42 - s.socio * 0.35 + (pol.polCyberFin ? 12 : 0)));
+
+      el.cseCarVal.textContent = `%${car.toFixed(1)}`;
+      el.cseCarVal.className = `text-sm font-extrabold mt-0.5 ${car < 12 ? 'text-rose-500' : car < 14 ? 'text-amber-500' : 'text-emerald-500'}`;
+
+      el.cseLcrVal.textContent = `%${lcr.toFixed(0)}`;
+      el.cseLcrVal.className = `text-sm font-extrabold mt-0.5 ${lcr < 100 ? 'text-rose-500' : lcr < 115 ? 'text-amber-500' : 'text-emerald-500'}`;
+
+      el.cseNplVal.textContent = `%${npl.toFixed(1)}`;
+      el.cseNplVal.className = `text-sm font-extrabold mt-0.5 ${npl > 8 ? 'text-rose-500' : npl > 4.5 ? 'text-amber-500' : 'text-emerald-500'}`;
+
+      el.cseBufferVal.textContent = `${buffer.toFixed(0)}/100`;
+      el.cseBufferVal.className = `text-sm font-extrabold mt-0.5 ${buffer < 40 ? 'text-rose-500' : buffer < 65 ? 'text-amber-500' : 'text-emerald-500'}`;
+
+      if (car < 12 || lcr < 100) {
+        el.cseStatusBadge.textContent = 'KRİTİK: SERMAYE / LİKİDİTE AŞIMI';
+        el.cseStatusBadge.className = 'text-[10px] font-mono font-bold text-rose-500';
+      } else if (npl > 4.5 || buffer < 65) {
+        el.cseStatusBadge.textContent = 'UYARI: BİLANÇO BASKISI';
+        el.cseStatusBadge.className = 'text-[10px] font-mono font-bold text-amber-500';
+      } else {
+        el.cseStatusBadge.textContent = 'SİSTEMİK LİKİDİTE: SAĞLAM';
+        el.cseStatusBadge.className = 'text-[10px] font-mono font-bold text-emerald-500';
+      }
     }
 
     // Belirli bir gün için tüm arayüzü senkronize et
