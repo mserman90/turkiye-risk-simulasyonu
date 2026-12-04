@@ -769,7 +769,7 @@
         <div class="mt-3 rounded-xl bg-slate-50/90 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 p-3">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Sektörel Girdi-Çıktı (Leontief I-O) Kayıp Dağılımı</span>
-            <span class="text-[10px] font-mono text-slate-400">Dolaylı + Doğrudan Etki</span>
+            <span id="ioMultiplierBadge" class="text-[10px] font-mono text-sky-600 dark:text-sky-400 font-bold">Çarpan: ×1.00</span>
           </div>
           <div id="ioSectorsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px] font-mono"></div>
         </div>
@@ -2061,19 +2061,29 @@
 
     function renderInputOutputSectors(s) {
       if (!el.ioSectorsGrid) return;
-      // Doğrudan dışsal şok vektörü (0-100 -> 0-0.55 kapasite şoku)
+      // Doğrudan dışsal şok vektörü (0-100 -> 0-0.55 kapasite şoku; siber ve finans şokları dahil)
+      const cSh = (simState.inputs.cyberShockPct || 0) * 0.25;
+      const fSh = (simState.inputs.finShockPct || 0) * 0.30;
       const f = [
         (s.water * 0.55 + s.climate * 0.25) / 180,
-        (s.seismic * 0.45 + s.socio * 0.35) / 180,
-        (s.energy * 0.75) / 180,
-        (s.seismic * 0.35 + s.energy * 0.35 + s.socio * 0.2) / 180,
-        (s.socio * 0.65 + s.energy * 0.15) / 180
+        (s.seismic * 0.45 + s.socio * 0.35 + fSh * 0.4) / 180,
+        (s.energy * 0.75 + cSh * 0.35) / 180,
+        (s.seismic * 0.35 + s.energy * 0.35 + s.socio * 0.2 + cSh * 0.5) / 180,
+        (s.socio * 0.55 + s.energy * 0.15 + fSh + cSh * 0.5) / 180
       ];
       // Leontief açılımı: x = (I + A + A^2) * f
       const mult = (vec) => IO_MATRIX_A.map(row => row.reduce((acc, a, j) => acc + a * vec[j], 0));
       const Af = mult(f);
       const A2f = mult(Af);
       const x = f.map((val, i) => Math.min(85, (val + Af[i] + A2f[i]) * 100));
+
+      const sumDirect = f.reduce((a, b) => a + b, 0);
+      const sumTotal = f.reduce((a, val, i) => a + val + Af[i] + A2f[i], 0);
+      const multBadge = document.getElementById('ioMultiplierBadge');
+      if (multBadge) {
+        const ratio = sumDirect > 0.001 ? (sumTotal / sumDirect) : 1.0;
+        multBadge.textContent = `Dolaylı + Doğrudan • Çarpan: ×${ratio.toFixed(2)}`;
+      }
 
       el.ioSectorsGrid.innerHTML = IO_SECTORS.map((name, i) => {
         const loss = x[i];
