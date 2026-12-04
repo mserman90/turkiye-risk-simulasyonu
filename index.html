@@ -1868,7 +1868,7 @@
       clearInterval(simState.playTimer);
       el.iconPlay.classList.remove('hidden');
       el.iconPause.classList.add('hidden');
-      el.txtPlayPause.textContent = 'Oynat';
+      el.txtPlayPause.textContent = (simState.currentDay > 0 && simState.currentDay < 365) ? 'Devam Et' : 'Oynat';
     }
 
     // --- 8. OLAY DİNLEYİCİLERİ (EVENT LISTENERS) ---
@@ -2027,6 +2027,14 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === ' ' && !['INPUT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement?.tagName) &&
+          el.methodologyModal.classList.contains('hidden') &&
+          el.guideModal.classList.contains('hidden') &&
+          el.backtestModal.classList.contains('hidden')) {
+        e.preventDefault();
+        if (simState.isPlaying) stopPlayback();
+        else startPlayback();
+      }
       if (e.key === 'Escape') {
         if (!el.methodologyModal.classList.contains('hidden')) {
           el.methodologyModal.classList.add('hidden');
