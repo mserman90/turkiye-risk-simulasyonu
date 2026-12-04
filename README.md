@@ -68,6 +68,9 @@ Deterministik temel yörüngeye ek olarak, kaskat ağırlıkları ve toparlanma 
 
 ## 5. Kullanım Kılavuzu
 
+> **Bu Uygulama Ne İşinize Yarar?**  
+> Deprem, kuraklık, elektrik kesintisi veya pahalılık gibi büyük sorunlar tek başına kalmaz; biri diğerini tetikler. Örneğin büyük bir deprem olursa elektrik kesilir, elektrik kesilince sular akmaz ve iş yerleri durur. Bu uygulama, böyle bir felaket yaşanmadan önce *"Eğer şu olursa, ardından ne olur?"* sorusunu görmenizi ve alınacak önlemlerin zararı ne kadar azaltacağını önceden test etmenizi sağlar.
+
 1. **Hazır Kriz Senaryoları:** Sol üst panelden *Büyük Marmara Kaskadı*, *2035 Kuraklık & Enerji*, *Tam Sistemik Çöküş* veya *Sıfırla* seçenekleriyle önceden tanımlı şok profillerini yükleyebilirsiniz.
 2. **Başlangıç Şok Parametreleri:** Kaydırıcılar (slider) aracılığıyla dışsal şok şiddetlerini bağımsız olarak değiştirebilir, sistemin tepkisini anlık izleyebilirsiniz.
 3. **Stratejik Dayanıklılık Müdahaleleri:** 4 yapısal reformdan birini veya birkaçını aktifleştirerek kaskat yayılım katsayılarının nasıl sönümlendiğini ve P10–P90 bandının nasıl daraldığını gözlemleyebilirsiniz.
