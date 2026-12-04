@@ -278,6 +278,14 @@
             <div class="text-xs font-bold text-cyan-600 dark:text-cyan-400 group-hover:translate-x-0.5 transition-transform">Siber Saldırı &amp; Blackout</div>
             <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">%82 Şebeke &amp; Telekom Kesintisi</div>
           </button>
+          <button onclick="applyScenario('strait')" class="p-2.5 rounded-xl border border-teal-500/30 bg-teal-500/10 hover:bg-teal-500/20 text-left transition group">
+            <div class="text-xs font-bold text-teal-600 dark:text-teal-400 group-hover:translate-x-0.5 transition-transform">Boğazlar &amp; Koridor Kapanması</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Deniz Ticareti &amp; Boru Hattı Şoku</div>
+          </button>
+          <button onclick="applyScenario('hybrid')" class="p-2.5 rounded-xl border border-rose-600/40 bg-rose-600/10 hover:bg-rose-600/20 text-left transition group">
+            <div class="text-xs font-bold text-rose-700 dark:text-rose-400 group-hover:translate-x-0.5 transition-transform">Hibrit Siber + Jeopolitik</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">CSER Senkronize Tırmanma</div>
+          </button>
           <button onclick="applyScenario('reset')" class="p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-left transition group">
             <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform">Sıfırla / Normal Durum</div>
             <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Bazal Denge Parametreleri</div>
@@ -381,7 +389,7 @@
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             Stratejik Dayanıklılık Müdahaleleri
           </h2>
-          <span id="activePolicyCount" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold">0/6 Aktif</span>
+          <span id="activePolicyCount" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold">0/7 Aktif</span>
         </div>
         <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">
           Aşağıdaki yapısal reformları aktifleştirerek kaskat yayılım katsayılarını sönümleyin:
@@ -492,6 +500,18 @@
                 <span class="text-[10px] font-mono text-emerald-500">-30% Göç/Tedarik Baskısı</span>
               </div>
               <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Jeopolitik ve tedarik krizlerinde ulusal gıda/enerji rezervlerini ve sınır kapasitesini korur.</p>
+            </div>
+          </label>
+
+          <!-- Müdahale 7 -->
+          <label class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 bg-slate-50/60 dark:bg-slate-850/60 cursor-pointer transition">
+            <input type="checkbox" id="polInfoTrust" class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 accent-emerald-500" />
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">Stratejik İletişim &amp; Panik Önleme</span>
+                <span class="text-[10px] font-mono text-emerald-500">-28% Sosyal Kaskat</span>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Dezenformasyon, banka hücumu ve gıda istifçiliğini önleyen kriz iletişim protokolü.</p>
             </div>
           </label>
         </div>
@@ -1088,7 +1108,8 @@
         polDecentralize: false,
         polDesalination: false,
         polCyberFin: false,
-        polBorderSupply: false
+        polBorderSupply: false,
+        polInfoTrust: false
       },
       policyLagDays: 0,
       expertOverlay: 0,
@@ -1139,6 +1160,7 @@
       polDesalination: document.getElementById('polDesalination'),
       polCyberFin: document.getElementById('polCyberFin'),
       polBorderSupply: document.getElementById('polBorderSupply'),
+      polInfoTrust: document.getElementById('polInfoTrust'),
       activePolicyCount: document.getElementById('activePolicyCount'),
       inputPolicyLag: document.getElementById('inputPolicyLag'),
       valPolicyLag: document.getElementById('valPolicyLag'),
@@ -1348,7 +1370,7 @@
 
         // 5. Sosyo-Ekonomi & Tedarik Zinciri (yerel krizler + dışsal küresel emtia/kur/ticaret şoku)
         const globalForcing = (simState.inputs.globalShockPct || 0) * 0.012;
-        const socioRecovery = ((pol.polDecentralize ? 0.032 : 0.016) + ((pol.polCyberFin && day >= simState.policyLagDays) ? 0.012 : 0) + ((pol.polBorderSupply && day >= simState.policyLagDays) ? 0.010 : 0)) * recScale;
+        const socioRecovery = ((pol.polDecentralize ? 0.032 : 0.016) + ((pol.polCyberFin && day >= simState.policyLagDays) ? 0.012 : 0) + ((pol.polBorderSupply && day >= simState.policyLagDays) ? 0.010 : 0) + ((pol.polInfoTrust && day >= simState.policyLagDays) ? 0.014 : 0)) * recScale;
         S.socio = S.socio + incomingCascade.socio * 0.90 + globalForcing - (S.socio * socioRecovery);
         S.socio = Math.max(0, Math.min(100, S.socio));
       }
@@ -2006,7 +2028,7 @@
       el.valGlobalShock.textContent = `%${simState.inputs.globalShockPct || 0}`;
 
       const activePolCount = Object.values(simState.policies).filter(Boolean).length;
-      el.activePolicyCount.textContent = `${activePolCount}/6 Aktif`;
+      el.activePolicyCount.textContent = `${activePolCount}/7 Aktif`;
       el.valPolicyLag.textContent = simState.policyLagDays === 0 ? '0. Gün (Anında)' : `${simState.policyLagDays}. Gün`;
 
       computeFullSimulation();
@@ -2221,6 +2243,8 @@
       stagflation: 'Stagflasyon & Gıda Krizi',
       geopolitics: 'Bölgesel Çatışma & Göç',
       cyber: 'Siber Saldırı & Blackout',
+      strait: 'Boğazlar & Koridor Kapanması',
+      hybrid: 'Hibrit Siber + Jeopolitik',
       reset: 'Bazal Denge (Normal)'
     };
 
@@ -2262,6 +2286,12 @@
       } else if (type === 'cyber') {
         simState.inputs = { seismicMw: 0.0, droughtPct: 15, energyShockPct: 82, tempAnomaly: 1.5 };
         simState.currentDay = 7;
+      } else if (type === 'strait') {
+        simState.inputs = { seismicMw: 0.0, droughtPct: 25, energyShockPct: 75, tempAnomaly: 1.9, globalShockPct: 65 };
+        simState.currentDay = 21;
+      } else if (type === 'hybrid') {
+        simState.inputs = { seismicMw: 0.0, droughtPct: 45, energyShockPct: 85, tempAnomaly: 2.3, globalShockPct: 75 };
+        simState.currentDay = 14;
       } else if (type === 'reset') {
         simState.inputs = { seismicMw: 0.0, droughtPct: 15, energyShockPct: 5, tempAnomaly: 1.4 };
         simState.policies = { polIrrigation: false, polMicrogrid: false, polDecentralize: false, polDesalination: false };
@@ -2478,7 +2508,7 @@
     });
 
     // Politika Checkbox dinleyicileri
-    ['polIrrigation', 'polMicrogrid', 'polDecentralize', 'polDesalination', 'polCyberFin', 'polBorderSupply'].forEach(key => {
+    ['polIrrigation', 'polMicrogrid', 'polDecentralize', 'polDesalination', 'polCyberFin', 'polBorderSupply', 'polInfoTrust'].forEach(key => {
       el[key].addEventListener('change', (e) => {
         simState.policies[key] = e.target.checked;
         recalculateAndRender();
