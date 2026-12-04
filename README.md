@@ -76,10 +76,13 @@ Deterministik temel yörüngeye ek olarak, kaskat ağırlıkları ve toparlanma 
 3. **Kayan Şerit, Grafik, 81 İl & Bankacılık Stres Testi:** Sağdan sola kayan şeritten olayları, altındaki grafikten 1 yıllık gidişatı (Halton QMC P10–P90 bandı ve CVaR %95 ile) ve **81 İl Haritası**'ndan maruziyet ağırlıklı il risklerini izleyebilirsiniz. **Leontief I-O** ve **CSE Bankacılık Stres Testi (CAR, LCR, NPL, TCMB/TMSF)** panelleriyle sektörel ve finansal etkileri görebilirsiniz.
 4. **Oynatma, Backtesting, Paylaşım & İndirme:** **Oynat / Devam Et** (veya `Space` tuşu) ile zamanı başlatıp `0.25x – 5x` arası hızlandırabilirsiniz. **Backtesting** ile 6 tarihsel kriz veya özel CSV üzerinden OOS RMSE/MAE doğrulaması yapabilir, **Paylaş** ile senaryoyu link olarak kopyalayabilir, **CSV** ile indirebilirsiniz.
 
-### Örnek Kullanım Senaryoları (Adım Adım)
+### Örnek Kullanım Senaryoları
 - **Senaryo A ("Bugün Risk Ne Durumda?"):** *Canlı Veri Çek* düğmesine basın → *Oynat* tuşuna basıp *81 İl Haritası*'ndaki renk değişimlerini izleyin.
 - **Senaryo B ("Önlemler Ne Kadar İşe Yarar?"):** *Büyük Marmara Kaskadı*'nı seçin → *Merkeziyetsiz Mikro Şebekeler* kutucuğunu işaretleyin → *Müdahale Gecikmesi*'ni `30. Gün` yapıp geç kalmanın etkisini grafikte görün.
 - **Senaryo C ("Senaryoyu Paylaş"):** Üstteki *Paylaş* düğmesine tıklayıp kopyalanan linki gönderin veya *CSV* ile tüm verileri indirin.
+- **Senaryo D ("Kuraklık Çiftçiyi ve Gıdayı Nasıl Etkiler?"):** *İç Anadolu / Konya* senaryosunu seçin → *81 İl Haritası* ve *Leontief I-O (Tarım & Gıda)* kaybını inceleyin → *Tarımsal Basınçlı Sulama* ile farkı görün.
+- **Senaryo E ("Siber Saldırıda Bankalar Dayanır mı?"):** *Siber Saldırı & Blackout* senaryosunu seçin → *CSE Bankacılık Stres Testi (CAR, LCR, NPL)* panelini kontrol edin → *Siber Savunma & Finansal Tampon* ile test edin.
+- **Senaryo F ("Kurum İçi Tatbikat & Doğrulama"):** *Tatbikat Modu*'nu açıp rolünüzü seçin ve 3 önlem hakkınızı kullanın → *CaSUS / Delphi* paneline uzman puanlarını girin → *Backtesting* ile RMSE/MAE doğrulaması yapın.
 
 ---
 
