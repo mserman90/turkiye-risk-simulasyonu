@@ -544,7 +544,7 @@
         <div>
           <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1">1. Matematiksel Model ve Durum Denklemleri</h4>
           <p>
-            Bu simülasyon, Türkiye'nin kritik altyapı ve ekolojik sistemlerini birbirine bağlı 5 ana durum değişkeni (<span class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1 rounded">S_i(t) ∈ [0, 100]</span>) üzerinden modelleyen ayrık zamanlı bir <strong>Sistem Dinamiği (System Dynamics)</strong> motoru kullanır. Her <span class="font-mono">Δt = 1 gün</span> adımında düğümlerin stres seviyesi şu denklemle güncellenir:
+            Bu simülasyon, Türkiye'nin kritik altyapı ve ekolojik sistemlerini birbirine bağlı 5 ana durum değişkeni (<span class="font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1 rounded">S_i(t) ∈ [0, 100]</span>) üzerinden modelleyen ayrık zamanlı bir <strong>Sistem Dinamiği (System Dynamics)</strong> motoru kullanır (Sterman, 2000; Rinaldi vd., 2001). Her <span class="font-mono">Δt = 1 gün</span> adımında düğümlerin stres seviyesi şu denklemle güncellenir:
           </p>
           <div class="my-2 p-3 rounded-xl bg-slate-100 dark:bg-slate-950 font-mono text-[11px] border border-slate-200 dark:border-slate-800 overflow-x-auto">
             dS_i / dt = α_i · E_i(t) + Σ_{j≠i} [ W_{ji} · (1 - M_{ji}) · max(0, S_j(t) - θ_j) ] - ρ_i · S_i(t)
@@ -646,9 +646,20 @@
         <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
           <h4 class="font-bold text-sm text-amber-600 dark:text-amber-400 mb-1">4. Bilimsel Kapsam, Kalibrasyon ve Sınırlılıklar</h4>
           <ul class="list-disc pl-5 space-y-1">
-            <li><strong>Kavramsal Kalibrasyon:</strong> Kaskat ağırlık katsayıları (<span class="font-mono">W_{ji}</span>) ve toparlanma hızları; AFAD, TEİAŞ, DSİ ve IPCC literatüründeki nedensellik yönleriyle uyumlu ancak doğrudan ampirik regresyonla kalibre edilmemiş temsili (stylized) parametrelerdir.</li>
+            <li><strong>Kavramsal Kalibrasyon:</strong> Kaskat ağırlık katsayıları (<span class="font-mono">W_{ji}</span>) ve toparlanma hızları; AFAD (2018), IPCC (2021) ve kritik altyapı literatüründeki (Rinaldi vd., 2001; Lenton vd., 2008) nedensellik yönleriyle uyumlu, ancak doğrudan ampirik regresyonla kalibre edilmemiş temsili (stylized) parametrelerdir.</li>
             <li><strong>Fiziksel Birim Eşlemesi:</strong> 0–100 arası normalize edilmiş stres indeksleri; kartlarda yaklaşık fiziksel göstergelere (Baraj doluluğu %, ~52 GW puant yük üzerinden GW arz açığı, ~%38 azami GSYİH daralma bandı ve ~14.5M Marmara nüfusu üzerinden iç göç baskısı) eşlenmiştir.</li>
             <li><strong>Kullanım Amacı:</strong> Bu araç kesin bir öngörü motoru değil; politika müdahalelerinin kaskat yayılım üzerindeki göreceli etkisini test eden bir <em>what-if</em> karar destek simülasyonudur.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1.5">5. Kaynakça (APA 7. Sürüm)</h4>
+          <ul class="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-400 pl-4" style="text-indent: -1rem;">
+            <li>Afet ve Acil Durum Yönetimi Başkanlığı. (2018). <em>Türkiye deprem tehlike haritası</em>. T.C. İçişleri Bakanlığı.</li>
+            <li>Intergovernmental Panel on Climate Change. (2021). <em>Climate change 2021: The physical science basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change</em>. Cambridge University Press. https://doi.org/10.1017/9781009157896</li>
+            <li>Lenton, T. M., Held, H., Kriegler, E., Hall, J. W., Lucht, W., Rahmstorf, S., &amp; Schellnhuber, H. J. (2008). Tipping elements in the Earth's climate system. <em>Proceedings of the National Academy of Sciences</em>, <em>105</em>(6), 1786–1793. https://doi.org/10.1073/pnas.0705414105</li>
+            <li>Rinaldi, S. M., Peerenboom, J. P., &amp; Kelly, T. K. (2001). Identifying, understanding, and analyzing critical infrastructure interdependencies. <em>IEEE Control Systems Magazine</em>, <em>21</em>(6), 11–25. https://doi.org/10.1109/37.969131</li>
+            <li>Sterman, J. D. (2000). <em>Business dynamics: Systems thinking and modeling for a complex world</em>. Irwin/McGraw-Hill.</li>
           </ul>
         </div>
       </div>

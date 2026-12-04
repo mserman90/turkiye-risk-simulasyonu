@@ -79,5 +79,15 @@ Deterministik temel yörüngeye ek olarak, kaskat ağırlıkları ve toparlanma 
 
 ## 6. Bilimsel Kapsam ve Sınırlılıklar
 
-- **Kavramsal Kalibrasyon:** Kaskat ağırlık katsayıları ($W_{ji}$) ve toparlanma hızları; AFAD, TEİAŞ, DSİ ve IPCC literatüründeki nedensellik yönleriyle uyumlu, ancak doğrudan ampirik regresyonla kalibre edilmemiş **temsili (stylized)** parametrelerdir.
+- **Kavramsal Kalibrasyon:** Kaskat ağırlık katsayıları ($W_{ji}$) ve toparlanma hızları; AFAD (2018), IPCC (2021) ve kritik altyapı literatüründeki (Rinaldi vd., 2001; Lenton vd., 2008; Sterman, 2000) nedensellik yönleriyle uyumlu, ancak doğrudan ampirik regresyonla kalibre edilmemiş **temsili (stylized)** parametrelerdir.
 - **Kullanım Amacı:** Bu uygulama kesin bir nokta tahmin (forecasting) aracı değil; çoklu kriz dinamiklerini ve politika müdahalelerinin göreceli etkisini test etmeye yönelik **eğitsel ve analitik bir *what-if* simülasyonudur**.
+
+---
+
+## 7. Kaynakça (APA 7. Sürüm)
+
+- Afet ve Acil Durum Yönetimi Başkanlığı. (2018). *Türkiye deprem tehlike haritası*. T.C. İçişleri Bakanlığı.
+- Intergovernmental Panel on Climate Change. (2021). *Climate change 2021: The physical science basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change*. Cambridge University Press. https://doi.org/10.1017/9781009157896
+- Lenton, T. M., Held, H., Kriegler, E., Hall, J. W., Lucht, W., Rahmstorf, S., & Schellnhuber, H. J. (2008). Tipping elements in the Earth's climate system. *Proceedings of the National Academy of Sciences*, *105*(6), 1786–1793. https://doi.org/10.1073/pnas.0705414105
+- Rinaldi, S. M., Peerenboom, J. P., & Kelly, T. K. (2001). Identifying, understanding, and analyzing critical infrastructure interdependencies. *IEEE Control Systems Magazine*, *21*(6), 11–25. https://doi.org/10.1109/37.969131
+- Sterman, J. D. (2000). *Business dynamics: Systems thinking and modeling for a complex world*. Irwin/McGraw-Hill.
