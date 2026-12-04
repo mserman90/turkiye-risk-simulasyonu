@@ -407,6 +407,24 @@
             <span>%100 (Küresel Kriz)</span>
           </div>
         </div>
+
+        <!-- 6. Siber & Telekomünikasyon Şoku -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span class="font-semibold">Siber &amp; Telekomünikasyon Şoku</span>
+            <span id="valCyberShock" class="font-mono font-bold text-cyan-500">%5</span>
+          </div>
+          <input id="inputCyberShock" type="range" min="0" max="100" step="1" value="5" class="w-full" />
+        </div>
+
+        <!-- 7. Yurtiçi Finansal / Likidite Şoku -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span class="font-semibold">Yurtiçi Finansal / Likidite Şoku</span>
+            <span id="valFinShock" class="font-mono font-bold text-fuchsia-500">%10</span>
+          </div>
+          <input id="inputFinShock" type="range" min="0" max="100" step="1" value="10" class="w-full" />
+        </div>
       </div>
 
       <!-- Müdahale Gecikmesi (Policy Lag) -->
@@ -1175,7 +1193,9 @@
         droughtPct: 15,      // 0 - 100 %
         energyShockPct: 5,   // 0 - 100 %
         tempAnomaly: 1.4,    // 1.0 - 4.5 °C
-        globalShockPct: 10   // 0 - 100 % (Küresel emtia/kur/ticaret)
+        globalShockPct: 10,  // 0 - 100 % (Küresel emtia/kur/ticaret)
+        cyberShockPct: 5,    // 0 - 100 % (Siber & Telekom)
+        finShockPct: 10      // 0 - 100 % (Yurtiçi Finansal/Likidite)
       },
       // Aktif politika müdahaleleri
       policies: {
@@ -1228,6 +1248,10 @@
       inputTemp: document.getElementById('inputTemp'),
       inputGlobalShock: document.getElementById('inputGlobalShock'),
       valGlobalShock: document.getElementById('valGlobalShock'),
+      inputCyberShock: document.getElementById('inputCyberShock'),
+      valCyberShock: document.getElementById('valCyberShock'),
+      inputFinShock: document.getElementById('inputFinShock'),
+      valFinShock: document.getElementById('valFinShock'),
       btnFetchLive: document.getElementById('btnFetchLive'),
       liveDataStatus: document.getElementById('liveDataStatus'),
       activeScenarioBadge: document.getElementById('activeScenarioBadge'),
@@ -1331,13 +1355,15 @@
       const tempStress = ((tempAnomaly - 1.0) / 3.5) * 65; // +1.0°C -> 0, +4.5°C -> 65
       const baseClimateStress = Math.min(100, droughtPct * 0.65 + tempStress * 0.55);
 
+      const cyberPct = simState.inputs.cyberShockPct || 0;
+      const finPct = simState.inputs.finShockPct || 0;
       // Başlangıç durum vektörü (0. Gün)
       let S = {
         seismic: baseSeismicStress,
         climate: baseClimateStress,
-        energy: Math.min(100, energyShockPct * 0.85),
+        energy: Math.min(100, energyShockPct * 0.85 + cyberPct * 0.25),
         water: Math.min(100, droughtPct * 0.45 + tempStress * 0.2),
-        socio: Math.min(100, baseSeismicStress * 0.25 + energyShockPct * 0.15)
+        socio: Math.min(100, baseSeismicStress * 0.25 + energyShockPct * 0.15 + cyberPct * 0.20 + finPct * 0.30)
       };
 
       const timeline = [];
@@ -2015,12 +2041,13 @@
       if (!el.cseCarVal) return;
       const pol = simState.policies;
       const gShock = simState.inputs.globalShockPct || 0;
+      const fShock = simState.inputs.finShockPct || 0;
       const finBuffer = pol.polCyberFin ? 0.68 : 1.0;
 
-      const npl = Math.min(28, 2.1 + (s.socio * 0.14 + s.energy * 0.05 + gShock * 0.04) * finBuffer);
-      const car = Math.max(4.5, 17.5 - (npl - 2.1) * 0.48 - (gShock * 0.025 * finBuffer));
-      const lcr = Math.max(45, 145 - (s.socio * 0.65 + gShock * 0.38) * finBuffer);
-      const buffer = Math.max(5, Math.min(99, 88 - gShock * 0.42 - s.socio * 0.35 + (pol.polCyberFin ? 12 : 0)));
+      const npl = Math.min(28, 2.1 + (s.socio * 0.12 + s.energy * 0.04 + gShock * 0.03 + fShock * 0.08) * finBuffer);
+      const car = Math.max(4.5, 17.5 - (npl - 2.1) * 0.48 - ((gShock + fShock) * 0.02 * finBuffer));
+      const lcr = Math.max(45, 145 - (s.socio * 0.55 + gShock * 0.30 + fShock * 0.35) * finBuffer);
+      const buffer = Math.max(5, Math.min(99, 88 - gShock * 0.35 - fShock * 0.30 - s.socio * 0.30 + (pol.polCyberFin ? 12 : 0)));
 
       el.cseCarVal.textContent = `%${car.toFixed(1)}`;
       el.cseCarVal.className = `text-sm font-extrabold mt-0.5 ${car < 12 ? 'text-rose-500' : car < 14 ? 'text-amber-500' : 'text-emerald-500'}`;
@@ -2114,6 +2141,8 @@
       el.valEnergyShock.textContent = `%${simState.inputs.energyShockPct}`;
       el.valTemp.textContent = `+${simState.inputs.tempAnomaly.toFixed(1)} °C`;
       el.valGlobalShock.textContent = `%${simState.inputs.globalShockPct || 0}`;
+      el.valCyberShock.textContent = `%${simState.inputs.cyberShockPct || 0}`;
+      el.valFinShock.textContent = `%${simState.inputs.finShockPct || 0}`;
 
       const activePolCount = Object.values(simState.policies).filter(Boolean).length;
       el.activePolicyCount.textContent = simState.exerciseMode ? `${activePolCount}/3 Bütçe` : `${activePolCount}/7 Aktif`;
@@ -2600,6 +2629,14 @@
       simState.inputs.globalShockPct = parseInt(e.target.value, 10);
       recalculateAndRender();
     });
+    el.inputCyberShock.addEventListener('input', (e) => {
+      simState.inputs.cyberShockPct = parseInt(e.target.value, 10);
+      recalculateAndRender();
+    });
+    el.inputFinShock.addEventListener('input', (e) => {
+      simState.inputs.finShockPct = parseInt(e.target.value, 10);
+      recalculateAndRender();
+    });
 
     // Politika Checkbox dinleyicileri
     ['polIrrigation', 'polMicrogrid', 'polDecentralize', 'polDesalination', 'polCyberFin', 'polBorderSupply', 'polInfoTrust'].forEach(key => {
@@ -2873,6 +2910,8 @@
         inputEnergyShock: 'Enerji arz veya şebeke kesintisi oranını (%0 - %100) ayarlamak için kaydırın',
         inputTemp: 'Bölgesel sıcaklık anomalisini (+1.0°C - +4.5°C) ayarlamak için kaydırın',
         inputGlobalShock: 'Küresel emtia, kur ve dış ticaret şokunu (%0 - %100) ayarlamak için kaydırın',
+        inputCyberShock: 'Siber saldırı ve telekomünikasyon kesintisi şokunu (%0 - %100) ayarlamak için kaydırın',
+        inputFinShock: 'Yurtiçi finansal ve likidite şokunu (%0 - %100) ayarlamak için kaydırın',
         delphiEcon: 'Ekonomist uzman puanı (-15: Olumlu / +15: Ekstrem Risk)',
         delphiInfra: 'Altyapı & Enerji uzmanı puanı (-15: Olumlu / +15: Ekstrem Risk)',
         delphiGeo: 'Sismolog & İklimbilimci puanı (-15: Olumlu / +15: Ekstrem Risk)',
