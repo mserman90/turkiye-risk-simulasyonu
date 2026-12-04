@@ -876,18 +876,19 @@
         </div>
 
         <div>
-          <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1">3. Ulusal Dayanıklılık Endeksi ve Belirsizlik Bandı</h4>
+          <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1">3. Ulusal Dayanıklılık Endeksi, Halton QMC ve Kuyruk Riski (CVaR %95)</h4>
           <p>
-            Bileşik Ulusal Dayanıklılık Endeksi; tüm alt sistemlerin ağırlıklı sağlık ortalaması ile sistemik korelasyon cezasının birleşimidir. Çoklu sistemler eş zamanlı olarak %55 kritik eşiğini geçtiğinde (Kaskat Kilitlenme), toplam dayanıklılık doğrusal olmayan biçimde düşer ve varoluşsal kriz alarmı tetiklenir. Grafikteki gölgeli yeşil alan, kaskat ve toparlanma parametrelerindeki ±%14 belirsizliği yansıtan <strong>40 koşuluk Monte Carlo P10–P90 güven aralığını</strong> gösterir.
+            Bileşik Ulusal Dayanıklılık Endeksi; tüm alt sistemlerin ağırlıklı sağlık ortalaması, çoklu kriz korelasyon cezası ve <strong>CaSUS / Delphi 4'lü Uzman Paneli</strong> medyan düzeltmesinin birleşimidir. Grafikteki gölgeli yeşil alan, <strong>40 koşuluk Halton Quasi-Monte Carlo P10–P90 güven aralığını</strong>; <strong>CVaR %95</strong> ise en kötü %5'lik kuyruk senaryolarının ortalamasını gösterir.
           </p>
         </div>
 
         <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
-          <h4 class="font-bold text-sm text-amber-600 dark:text-amber-400 mb-1">4. Bilimsel Kapsam, Kalibrasyon ve Mekânsal Çözünürlük</h4>
+          <h4 class="font-bold text-sm text-amber-600 dark:text-amber-400 mb-1">4. Bilimsel Kapsam, Kalibrasyon, Stres Testi ve Mekânsal Çözünürlük</h4>
           <ul class="list-disc pl-5 space-y-1">
-            <li><strong>Ampirik Kalibrasyon &amp; Backtesting:</strong> Başlangıç katsayıları AFAD (2018), IPCC (2021) ve kritik altyapı literatürüyle (Rinaldi vd., 2001; Lenton vd., 2008) uyumludur. <em>Backtesting</em> modülü üzerinden 6 tarihsel kriz serisiyle (1999 Marmara, 2015 Blackout, 2018 Kur Şoku, 2021–2023 Kuraklık, 2022–2023 Enerji, 2023 Kahramanmaraş) RMSE/MAE doğrulaması ve otomatik parametre optimizasyonu (<span class="font-mono">θ, W, ρ</span>) yapılabilir.</li>
-            <li><strong>Canlı Veri &amp; 81 İl Haritası:</strong> USGS Sismik ve Open-Meteo İklim API'lerinden canlı başlangıç değerleri çekilebilir; çıktılar 81 ilin coğrafi koordinatlarına ve bölgesel risk profillerine göre haritalanır.</li>
-            <li><strong>Fiziksel Birim Eşlemesi:</strong> 0–100 arası normalize edilmiş stres indeksleri; kartlarda yaklaşık fiziksel göstergelere (Baraj doluluğu %, ~52 GW puant yük üzerinden GW arz açığı, ~%38 azami GSYİH daralma bandı ve ~14.5M nüfus üzerinden iç göç baskısı) eşlenmiştir.</li>
+            <li><strong>Stokastik &amp; Fiziksel Süreçler:</strong> Deprem artçıları <em>Omori Yasası</em> ile sönümlenir; enerji talebinde yaz/kış pik yükü, hidrolojide Nisan–Ağustos hasat/sulama yükü ve ayrı bir <em>Dışsal Küresel Şok Katmanı</em> modellenir.</li>
+            <li><strong>OOS Kalibrasyon &amp; Backtesting:</strong> <em>Backtesting</em> modülü üzerinden 6 tarihsel kriz serisi (1999 Marmara, 2015 Blackout, 2018 Kur Şoku, 2021–2023 Kuraklık, 2022–2023 Enerji, 2023 Kahramanmaraş) ve özel kurumsal CSV dosyalarıyla <em>Rolling-Window Out-of-Sample (OOS)</em> RMSE/MAE doğrulaması yapılır.</li>
+            <li><strong>Dünya Bankası CSE &amp; Leontief I-O:</strong> 5 sektörlü Leontief Girdi-Çıktı matrisi ile dolaylı/doğrudan kayıplar; CSE panelinde ise <strong>CAR %</strong>, <strong>LCR %</strong>, <strong>NPL %</strong> ve <strong>TCMB/TMSF Tamponu</strong> hesaplanır.</li>
+            <li><strong>Bayesci Canlı Veri &amp; 81 İl Haritası:</strong> USGS Sismik, Open-Meteo İklim/AQI ve USD/TRY kuru <em>Prior → Posterior</em> olarak modele işlenir; sonuçlar 81 ilin maruziyet ağırlıklı (<em>Hazard × Exposure</em>) haritasında gösterilir.</li>
           </ul>
         </div>
 
@@ -932,19 +933,19 @@
         </div>
         <div>
           <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">1. Hazır Senaryolar &amp; Canlı Veri</h4>
-          <p>Sol taraftaki <strong>Hazır Kriz Senaryoları</strong>'ndan deprem, kuraklık, ekonomi, siber saldırı veya bölgesel krizlerden birini tek tıkla seçebilirsiniz. İsterseniz <strong>Canlı Veri Çek</strong> düğmesine basarak bugünkü gerçek deprem ve hava durumu verilerini yükleyebilir, çubukları kaydırarak kendi senaryonuzu kurabilirsiniz.</p>
+          <p>Sol taraftaki <strong>12 Hazır Kriz Senaryosu</strong>'ndan deprem, kuraklık, finans, siber saldırı, boğazlar veya hibrit krizlerden birini tek tıkla seçebilirsiniz. İsterseniz <strong>Canlı Veri Çek</strong> düğmesine basarak bugünkü gerçek deprem, hava durumu, hava kalitesi ve döviz kuru verilerini yükleyebilirsiniz.</p>
         </div>
         <div>
-          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">2. Önlemler &amp; Geç Kalma Etkisi</h4>
-          <p>6 farklı önlemden (damla sulama, güneş/batarya, siber savunma, stok yönetimi vb.) istediklerinizi işaretleyip zararı ne kadar azalttığını görebilirsiniz. <strong>Müdahale Gecikmesi</strong> çubuğu ile önlemlerin 30 veya 60 gün geç alınması durumunda nelerin değişeceğini test edebilirsiniz.</p>
+          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">2. Önlemler, Gecikme &amp; Tatbikat Modu</h4>
+          <p><strong>7 Stratejik Önlem</strong>den istediklerinizi işaretleyip zararı ne kadar azalttığını görebilir, <strong>Müdahale Gecikmesi</strong> ile geç kalmanın etkisini test edebilirsiniz. Üstteki <strong>Tatbikat Modu</strong> ile en fazla 3 önlem seçilebilen rol yapma tatbikatı başlatabilir, <strong>CaSUS / Delphi</strong> paneliyle uzman puanlarını birleştirebilirsiniz.</p>
         </div>
         <div>
-          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">3. Kayan Olay Şeridi, Grafik &amp; 81 İl Haritası</h4>
-          <p>Sağdan sola kayan şeritten hangi gün hangi sorunun başladığını, altındaki grafikten 1 yıllık gidişatı ve <strong>81 İl Haritası</strong>'ndan hangi şehirlerin tehlikeye girdiğini izleyebilirsiniz. Düğümlerin veya illerin üzerine fareyle gelip özet bilgi alabilirsiniz.</p>
+          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">3. Kayan Şerit, Grafik, 81 İl &amp; Bankacılık Stres Testi</h4>
+          <p>Sağdan sola kayan şeritten olayları, altındaki grafikten 1 yıllık gidişatı ve <strong>81 İl Haritası</strong>'ndan şehirlerin riskini izleyebilirsiniz. Altındaki <strong>Leontief I-O</strong> ve <strong>CSE Bankacılık Stres Testi (CAR, LCR, NPL)</strong> panelleriyle sektörel ve finansal etkileri görebilirsiniz.</p>
         </div>
         <div>
-          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">4. Oynatma, Paylaşım &amp; İndirme</h4>
-          <p>Üst çubuktaki <strong>Oynat / Devam Et</strong> (veya klavyeden <strong>Boşluk</strong> tuşu) ile zamanı başlatıp durdurabilir, hızı <strong>0.25x – 5x</strong> arası değiştirebilirsiniz. <strong>Paylaş</strong> düğmesiyle kurduğunuz senaryoyu link olarak kopyalayabilir, <strong>CSV</strong> ile verileri indirebilirsiniz.</p>
+          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">4. Oynatma, Backtesting, Paylaşım &amp; İndirme</h4>
+          <p><strong>Oynat / Devam Et</strong> (veya <strong>Boşluk</strong> tuşu) ile zamanı başlatıp <strong>0.25x – 5x</strong> arası hızlandırabilirsiniz. <strong>Backtesting</strong> ile geçmiş krizlere göre doğrulama yapabilir, <strong>Paylaş</strong> ile link kopyalayabilir, <strong>CSV</strong> ile verileri indirebilirsiniz.</p>
         </div>
 
         <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
