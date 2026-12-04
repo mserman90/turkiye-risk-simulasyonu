@@ -163,7 +163,11 @@
           <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
           <span class="hidden sm:inline">CSV</span>
         </button>
-        <button id="btnMethodology" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300/70 dark:border-slate-700 text-xs font-semibold transition">
+        <button id="btnGuide" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300/70 dark:border-slate-700 text-xs font-semibold transition" title="Adım Adım Kullanım Kılavuzu">
+          <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span class="hidden md:inline">Kullanım Kılavuzu</span>
+        </button>
+        <button id="btnMethodology" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300/70 dark:border-slate-700 text-xs font-semibold transition" title="Matematiksel Model ve Kaskat Matrisi">
           <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           <span>Metodoloji & Matris</span>
         </button>
@@ -351,7 +355,7 @@
       <!-- Üst 5'li Metrik Kartları (Gerçek Zamanlı Sistemik Dayanıklılık Göstergeleri) -->
       <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
         <!-- 1. Ulusal Dayanıklılık Endeksi -->
-        <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-3.5 relative overflow-hidden">
+        <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/75 dark:bg-slate-900/75 glass-panel p-3.5 relative overflow-hidden" title="Tüm alt sistemlerin ağırlıklı sağlık ortalaması ve çoklu kriz korelasyon cezası (0-100)">
           <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Ulusal Dayanıklılık</div>
           <div class="flex items-baseline justify-between mt-1">
             <span id="metricResilience" class="text-2xl font-extrabold font-mono text-emerald-500">88.4</span>
@@ -658,6 +662,44 @@
     </div>
   </div>
 
+  <!-- Kullanım Kılavuzu Modal Penceresi -->
+  <div id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="guideModalTitle" class="text-base font-extrabold">Kullanım Kılavuzu</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Simülasyon Kontrolleri, Göstergeler ve Senaryo Analizi</p>
+        </div>
+        <button id="btnCloseGuide" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Kapat (Esc)">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+        <div>
+          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">1. Hazır Senaryolar & Başlangıç Şokları</h4>
+          <p>Sol paneldeki <strong>Hazır Kriz Senaryoları</strong> ile Marmara depremi, 2035 kuraklığı veya çoklu çöküş profillerini tek tıkla yükleyebilirsiniz. Altındaki kaydırıcılarla (slider) sismik büyüklük (Mw), kuraklık (%), enerji kesintisi (%) ve sıcaklık artışını (+°C) bağımsız olarak ayarlayabilirsiniz.</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">2. Stratejik Dayanıklılık Müdahaleleri</h4>
+          <p>4 yapısal reform kutucuğunu işaretleyerek kaskat yayılım katsayılarının nasıl sönümlendiğini ve zaman serisi grafiğindeki <strong>P10–P90 Monte Carlo güven aralığının</strong> nasıl daraldığını anlık olarak karşılaştırabilirsiniz.</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">3. İnteraktif Ağ Haritası & Düğüm Denetçisi</h4>
+          <p>Ağ haritasındaki düğümlerin veya bağlantı oklarının üzerine fareyle gelerek özet bilgi alabilir, bir düğüme tıklayarak (veya <span class="font-mono">Tab + Enter</span> ile) alt panelde giden kaskat etkilerini inceleyebilirsiniz.</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">4. Zaman Çizelgesi, Hız ve CSV Dışa Aktarma</h4>
+          <p>Üst çubuktaki <strong>Oynat / Duraklat</strong>, <strong>+1 Gün</strong>, <strong>+7 Gün</strong> ve <strong>1x / 2x / 5x</strong> hız kontrolleriyle 365 günlük evrimi izleyebilir; <strong>CSV</strong> düğmesiyle tüm zaman serisini bilgisayarınıza indirebilirsiniz.</p>
+        </div>
+      </div>
+      <div class="px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 flex justify-end">
+        <button id="btnCloseGuideBottom" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+          Anladım, Simülasyona Dön
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /**
      * TÜRKİYE SİSTEMİK VE VAROLUŞSAL RİSK SİMÜLASYONU
@@ -809,6 +851,10 @@
       btnMethodology: document.getElementById('btnMethodology'),
       btnCloseModal: document.getElementById('btnCloseModal'),
       btnCloseModalBottom: document.getElementById('btnCloseModalBottom'),
+      guideModal: document.getElementById('guideModal'),
+      btnGuide: document.getElementById('btnGuide'),
+      btnCloseGuide: document.getElementById('btnCloseGuide'),
+      btnCloseGuideBottom: document.getElementById('btnCloseGuideBottom'),
       btnThemeToggle: document.getElementById('btnThemeToggle'),
       iconSun: document.getElementById('iconSun'),
       iconMoon: document.getElementById('iconMoon')
@@ -1029,6 +1075,7 @@
 
         edgesHtml += `
           <g data-edge="${key}" class="transition-opacity duration-300" style="opacity: 0.45">
+            <title>${src.label} → ${dst.label}: ${edge.label} (Katsayı: ${edge.weight})</title>
             <path data-edge-base="${key}" d="${pathD}" fill="none" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow-normal)" />
             <path data-edge-flow="${key}" d="${pathD}" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.2" class="hidden" />
           </g>
@@ -1045,6 +1092,7 @@
              onclick="selectNode('${node.id}')"
              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectNode('${node.id}');}"
              transform="translate(${node.x}, ${node.y})">
+            <title>${node.label} (${node.sublabel}): ${node.desc}</title>
             <circle data-node-sel="${node.id}" r="${radius + 8}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" class="hidden" />
             <circle data-node-glow="${node.id}" r="${radius + 4}" fill="transparent" filter="url(#neonGlow)" class="hidden" />
             <circle data-node-ring="${node.id}" r="${radius}" stroke="#10b981" stroke-width="2.5" class="fill-white dark:fill-slate-900" />
@@ -1557,10 +1605,34 @@
         el.methodologyModal.classList.remove('flex');
       }
     });
+    // Kullanım Kılavuzu Modal Kontrolü
+    el.btnGuide.addEventListener('click', () => {
+      el.guideModal.classList.remove('hidden');
+      el.guideModal.classList.add('flex');
+    });
+    [el.btnCloseGuide, el.btnCloseGuideBottom].forEach(btn => {
+      btn.addEventListener('click', () => {
+        el.guideModal.classList.add('hidden');
+        el.guideModal.classList.remove('flex');
+      });
+    });
+    el.guideModal.addEventListener('click', (e) => {
+      if (e.target === el.guideModal) {
+        el.guideModal.classList.add('hidden');
+        el.guideModal.classList.remove('flex');
+      }
+    });
+
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !el.methodologyModal.classList.contains('hidden')) {
-        el.methodologyModal.classList.add('hidden');
-        el.methodologyModal.classList.remove('flex');
+      if (e.key === 'Escape') {
+        if (!el.methodologyModal.classList.contains('hidden')) {
+          el.methodologyModal.classList.add('hidden');
+          el.methodologyModal.classList.remove('flex');
+        }
+        if (!el.guideModal.classList.contains('hidden')) {
+          el.guideModal.classList.add('hidden');
+          el.guideModal.classList.remove('flex');
+        }
       }
     });
 
