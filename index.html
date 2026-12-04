@@ -899,24 +899,31 @@
         </div>
 
         <div>
-          <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1">3. Ulusal Dayanıklılık Endeksi, Halton QMC ve Kuyruk Riski (CVaR %95)</h4>
+          <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1">3. Ulusal Dayanıklılık, Halton QMC, CVaR %95 ve CaSUS / Delphi</h4>
           <p>
-            Bileşik Ulusal Dayanıklılık Endeksi; tüm alt sistemlerin ağırlıklı sağlık ortalaması, çoklu kriz korelasyon cezası ve <strong>CaSUS / Delphi 4'lü Uzman Paneli</strong> medyan düzeltmesinin birleşimidir. Grafikteki gölgeli yeşil alan, <strong>40 koşuluk Halton Quasi-Monte Carlo P10–P90 güven aralığını</strong>; <strong>CVaR %95</strong> ise en kötü %5'lik kuyruk senaryolarının ortalamasını gösterir.
+            Bileşik Ulusal Dayanıklılık Endeksi; 5 alt sistemin ağırlıklı stres ortalaması, çoklu kriz korelasyon cezası (3+ sistem &gt;55 ise +5.5 puan/sistem) ve <strong>CaSUS / Delphi 4'lü Uzman Paneli</strong> (Ekonomist, Altyapı, Sismik/İklim, Jeopolitik) medyan düzeltmesinin birleşimidir. Uzlaşı derecesi Çeyrekler Arası Aralık (IQR) ile izlenir. Grafikteki gölgeli alan, <strong>40 koşuluk Halton Quasi-Monte Carlo</strong> örneklemesiyle üretilen <strong>P10–P90 güven aralığını</strong>; <strong>CVaR %95</strong> ise en kötü %5'lik kuyruk senaryolarının ortalamasını verir.
           </p>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
-          <h4 class="font-bold text-sm text-amber-600 dark:text-amber-400 mb-1">4. Bilimsel Kapsam, Kalibrasyon, Stres Testi ve Mekânsal Çözünürlük</h4>
+        <div>
+          <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1">4. Dünya Bankası CSE Stres Testi &amp; Leontief Girdi-Çıktı (I-O)</h4>
           <ul class="list-disc pl-5 space-y-1">
-            <li><strong>Stokastik &amp; Fiziksel Süreçler:</strong> Deprem artçıları <em>Omori Yasası</em> ile sönümlenir; enerji talebinde yaz/kış pik yükü, hidrolojide Nisan–Ağustos hasat/sulama yükü ve ayrı bir <em>Dışsal Küresel Şok Katmanı</em> modellenir.</li>
-            <li><strong>OOS Kalibrasyon &amp; Backtesting:</strong> <em>Backtesting</em> modülü üzerinden 6 tarihsel kriz serisi (1999 Marmara, 2015 Blackout, 2018 Kur Şoku, 2021–2023 Kuraklık, 2022–2023 Enerji, 2023 Kahramanmaraş) ve özel kurumsal CSV dosyalarıyla <em>Rolling-Window Out-of-Sample (OOS)</em> RMSE/MAE doğrulaması yapılır.</li>
-            <li><strong>Dünya Bankası CSE &amp; Leontief I-O:</strong> 5 sektörlü Leontief Girdi-Çıktı matrisi ile dolaylı/doğrudan kayıplar; CSE panelinde ise <strong>CAR %</strong>, <strong>LCR %</strong>, <strong>NPL %</strong> ve <strong>TCMB/TMSF Tamponu</strong> hesaplanır.</li>
-            <li><strong>Bayesci Canlı Veri &amp; 81 İl Haritası:</strong> USGS Sismik, Open-Meteo İklim/AQI ve USD/TRY kuru <em>Prior → Posterior</em> olarak modele işlenir; sonuçlar 81 ilin maruziyet ağırlıklı (<em>Hazard × Exposure</em>) haritasında gösterilir.</li>
+            <li><strong>CSE Bankacılık Stres Testi:</strong> Makro-finansal bulaşma üzerinden Takipteki Krediler (<strong>NPL %</strong>), Sermaye Yeterlilik Oranı (<strong>CAR %</strong>, yasal sınır ≥%12.0), Likidite Karşılama Oranı (<strong>LCR %</strong>, yasal sınır ≥%100) ve <strong>TCMB/TMSF Müdahale Tamponu</strong> (0–100) hesaplanır.</li>
+            <li><strong>Leontief I-O Matrisi:</strong> Tarım &amp; Gıda, Sanayi &amp; Tekstil, Enerji, Lojistik ve Finans sektörleri arasındaki teknik bağımlılık matrisi $A$ kullanılarak $(I + A + A^2) \cdot f$ açılımıyla doğrudan ve dolaylı sektörel kapasite kayıpları ölçülür.</li>
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+          <h4 class="font-bold text-sm text-amber-600 dark:text-amber-400 mb-1">5. Stokastik Süreçler, Bayesci Canlı Veri, Backtesting &amp; 81 İl</h4>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Fiziksel Süreçler:</strong> Deprem artçıları <em>Omori Yasası</em> $(1.5/(t+1.5))^{0.35\rho}$ ile sönümlenir; enerjide yaz/kış pik talebi, hidrolojide Nisan–Ağustos hasat/sulama yükü ve ayrı bir <em>Dışsal Küresel Şok Katmanı</em> uygulanır.</li>
+            <li><strong>OOS Kalibrasyon &amp; Backtesting:</strong> 6 tarihsel kriz serisi (1999 Marmara, 2015 Blackout, 2018 Kur, 2021–2023 Kuraklık, 2022–2023 Enerji, 2023 Kahramanmaraş) veya özel kurumsal CSV ile ilk 90 gün eğitim, &gt;90 gün <em>Out-of-Sample (OOS)</em> test edilerek parametreler ($\theta, W, \rho$) ve P10–P90 bandı kalibre edilir.</li>
+            <li><strong>Bayesci Canlı Veri &amp; 81 İl Haritası:</strong> USGS Sismik, Open-Meteo İklim/AQI ve USD/TRY kuru <em>Prior → Posterior</em> olarak modele işlenir; çıktılar 81 ilin maruziyet ağırlıklı (<em>Hazard × Exposure</em>) haritasında gösterilir.</li>
           </ul>
         </div>
 
         <div>
-          <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1.5">5. Kaynakça</h4>
+          <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 mb-1.5">6. Kaynakça</h4>
           <ul class="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-400 pl-4" style="text-indent: -1rem;">
             <li>Afet ve Acil Durum Yönetimi Başkanlığı. (2018). <em>Türkiye deprem tehlike haritası</em>. T.C. İçişleri Bakanlığı.</li>
             <li>Intergovernmental Panel on Climate Change. (2021). <em>Climate change 2021: The physical science basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change</em>. Cambridge University Press. https://doi.org/10.1017/9781009157896</li>
@@ -955,20 +962,20 @@
           <p>Bu uygulama, böyle bir felaket yaşanmadan önce <strong>"Eğer şu olursa, ardından ne olur?"</strong> sorusunu görmenizi sağlar. Alınacak önlemlerin (örneğin güneş enerjisi veya damla sulama gibi) zararı ne kadar azaltacağını önceden test etmenize yarar.</p>
         </div>
         <div>
-          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">1. Hazır Senaryolar &amp; Canlı Veri</h4>
-          <p>Sol taraftaki <strong>12 Hazır Kriz Senaryosu</strong>'ndan deprem, kuraklık, finans, siber saldırı, boğazlar veya hibrit krizlerden birini tek tıkla seçebilirsiniz. İsterseniz <strong>Canlı Veri Çek</strong> düğmesine basarak bugünkü gerçek deprem, hava durumu, hava kalitesi ve döviz kuru verilerini yükleyebilirsiniz.</p>
+          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">1. Hazır Senaryolar, Canlı Veri &amp; Küresel Şok</h4>
+          <p>Sol taraftaki <strong>12 Hazır Kriz Senaryosu</strong>'ndan deprem, kuraklık, finans, siber saldırı, boğazlar veya hibrit krizlerden birini tek tıkla seçebilirsiniz. <strong>Canlı Veri Çek</strong> düğmesiyle bugünkü gerçek deprem, hava durumu, hava kalitesi ve döviz kuru verilerini yükleyebilir; <strong>Küresel Emtia, Kur &amp; Ticaret Şoku</strong> çubuğuyla dışsal dünya şoklarını ayrıca ayarlayabilirsiniz.</p>
         </div>
         <div>
-          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">2. Önlemler, Gecikme &amp; Tatbikat Modu</h4>
-          <p><strong>7 Stratejik Önlem</strong>den istediklerinizi işaretleyip zararı ne kadar azalttığını görebilir, <strong>Müdahale Gecikmesi</strong> ile geç kalmanın etkisini test edebilirsiniz. Üstteki <strong>Tatbikat Modu</strong> ile en fazla 3 önlem seçilebilen rol yapma tatbikatı başlatabilir, <strong>CaSUS / Delphi</strong> paneliyle uzman puanlarını birleştirebilirsiniz.</p>
+          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">2. Müdahale Gecikmesi, 7 Önlem, Tatbikat Modu &amp; Delphi</h4>
+          <p><strong>7 Stratejik Önlem</strong>den istediklerinizi işaretleyip zararı ne kadar azalttığını görebilir, üstündeki <strong>Müdahale Gecikmesi (0–90 Gün)</strong> ile geç kalmanın maliyetini ölçebilirsiniz. Üst çubuktaki <strong>Tatbikat Modu</strong> ile en fazla 3 önlem seçilebilen rol yapma tatbikatı başlatabilir, <strong>CaSUS / Delphi</strong> paneliyle 4 farklı uzmanın görüşünü birleştirebilirsiniz.</p>
         </div>
         <div>
-          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">3. Kayan Şerit, Grafik, 81 İl &amp; Bankacılık Stres Testi</h4>
-          <p>Sağdan sola kayan şeritten olayları, altındaki grafikten 1 yıllık gidişatı ve <strong>81 İl Haritası</strong>'ndan şehirlerin riskini izleyebilirsiniz. Altındaki <strong>Leontief I-O</strong> ve <strong>CSE Bankacılık Stres Testi (CAR, LCR, NPL)</strong> panelleriyle sektörel ve finansal etkileri görebilirsiniz.</p>
+          <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">3. Kayan Şerit, Grafik, 81 İl, Leontief I-O &amp; CSE Stres Testi</h4>
+          <p>Sağdan sola kayan şeritten olayları, altındaki grafikten 1 yıllık gidişatı (güven aralığı, kuyruk riski CVaR %95 ve erken uyarı ile) izleyebilirsiniz. Alt bölümde <strong>İnteraktif Ağ Haritası</strong>, <strong>81 İl Haritası</strong>, <strong>5 Sektörlü Leontief I-O Kayıp Dağılımı</strong> ve <strong>CSE Bankacılık Stres Testi (CAR, LCR, NPL, TCMB/TMSF)</strong> yer alır.</p>
         </div>
         <div>
           <h4 class="font-bold text-sm text-indigo-600 dark:text-indigo-400 mb-1">4. Oynatma, Backtesting, Paylaşım &amp; İndirme</h4>
-          <p><strong>Oynat / Devam Et</strong> (veya <strong>Boşluk</strong> tuşu) ile zamanı başlatıp <strong>0.25x – 5x</strong> arası hızlandırabilirsiniz. <strong>Backtesting</strong> ile geçmiş krizlere göre doğrulama yapabilir, <strong>Paylaş</strong> ile link kopyalayabilir, <strong>CSV</strong> ile verileri indirebilirsiniz.</p>
+          <p><strong>Oynat / Devam Et</strong> (veya klavyeden <strong>Boşluk</strong> tuşu) ile zamanı başlatıp <strong>0.25x – 5x</strong> arası hızlandırabilirsiniz. <strong>Backtesting</strong> ile 6 tarihsel kriz veya kendi CSV dosyanızla doğrulama/kalibrasyon yapabilir, <strong>Paylaş</strong> ile link kopyalayabilir, <strong>CSV</strong> ile verileri indirebilirsiniz.</p>
         </div>
 
         <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
