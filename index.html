@@ -2095,14 +2095,16 @@
     function renderCseStressTest(s) {
       if (!el.cseCarVal) return;
       const pol = simState.policies;
+      const lagOk = simState.currentDay >= simState.policyLagDays;
       const gShock = simState.inputs.globalShockPct || 0;
       const fShock = simState.inputs.finShockPct || 0;
-      const finBuffer = pol.polCyberFin ? 0.68 : 1.0;
+      const finBuffer = (lagOk && pol.polCyberFin) ? 0.68 : 1.0;
+      const panicBuffer = (lagOk && pol.polInfoTrust) ? 0.72 : 1.0;
 
       const npl = Math.min(28, 2.1 + (s.socio * 0.12 + s.energy * 0.04 + gShock * 0.03 + fShock * 0.08) * finBuffer);
       const car = Math.max(4.5, 17.5 - (npl - 2.1) * 0.48 - ((gShock + fShock) * 0.02 * finBuffer));
-      const lcr = Math.max(45, 145 - (s.socio * 0.55 + gShock * 0.30 + fShock * 0.35) * finBuffer);
-      const buffer = Math.max(5, Math.min(99, 88 - gShock * 0.35 - fShock * 0.30 - s.socio * 0.30 + (pol.polCyberFin ? 12 : 0)));
+      const lcr = Math.max(45, 145 - (s.socio * 0.55 + gShock * 0.30 + fShock * 0.35) * finBuffer * panicBuffer);
+      const buffer = Math.max(5, Math.min(99, 88 - gShock * 0.35 - fShock * 0.30 - s.socio * 0.30 + ((lagOk && pol.polCyberFin) ? 12 : 0)));
 
       el.cseCarVal.textContent = `%${car.toFixed(1)}`;
       el.cseCarVal.className = `text-sm font-extrabold mt-0.5 ${car < 12 ? 'text-rose-500' : car < 14 ? 'text-amber-500' : 'text-emerald-500'}`;
@@ -2634,20 +2636,33 @@
     });
 
     el.btnExportCsv.addEventListener('click', () => {
-      const headers = ['Gun', 'Dayaniklilik', 'Su_Gida_Guvenligi', 'Enerji_Surekliligi', 'Ekonomik_Kapasite', 'Goc_Baskisi', 'Stres_Sismik', 'Stres_Iklim', 'Stres_Enerji', 'Stres_Su', 'Stres_SosyoEkonomi'];
-      const rows = simState.timeline.map(pt => [
-        pt.day,
-        pt.metrics.resilience.toFixed(2),
-        pt.metrics.waterFoodSec.toFixed(2),
-        pt.metrics.energyCont.toFixed(2),
-        pt.metrics.econCap.toFixed(2),
-        pt.metrics.migrationPressure.toFixed(2),
-        pt.stress.seismic.toFixed(2),
-        pt.stress.climate.toFixed(2),
-        pt.stress.energy.toFixed(2),
-        pt.stress.water.toFixed(2),
-        pt.stress.socio.toFixed(2)
-      ].join(','));
+      const headers = ['Gun', 'Dayaniklilik', 'Su_Gida_Guvenligi', 'Enerji_Surekliligi', 'Ekonomik_Kapasite', 'Goc_Baskisi', 'Stres_Sismik', 'Stres_Iklim', 'Stres_Enerji', 'Stres_Su', 'Stres_SosyoEkonomi', 'CAR_Pct', 'LCR_Pct', 'NPL_Pct'];
+      const gShock = simState.inputs.globalShockPct || 0;
+      const fShock = simState.inputs.finShockPct || 0;
+      const rows = simState.timeline.map(pt => {
+        const lagOk = pt.day >= simState.policyLagDays;
+        const finBuf = (lagOk && simState.policies.polCyberFin) ? 0.68 : 1.0;
+        const panBuf = (lagOk && simState.policies.polInfoTrust) ? 0.72 : 1.0;
+        const npl = Math.min(28, 2.1 + (pt.stress.socio * 0.12 + pt.stress.energy * 0.04 + gShock * 0.03 + fShock * 0.08) * finBuf);
+        const car = Math.max(4.5, 17.5 - (npl - 2.1) * 0.48 - ((gShock + fShock) * 0.02 * finBuf));
+        const lcr = Math.max(45, 145 - (pt.stress.socio * 0.55 + gShock * 0.30 + fShock * 0.35) * finBuf * panBuf);
+        return [
+          pt.day,
+          pt.metrics.resilience.toFixed(2),
+          pt.metrics.waterFoodSec.toFixed(2),
+          pt.metrics.energyCont.toFixed(2),
+          pt.metrics.econCap.toFixed(2),
+          pt.metrics.migrationPressure.toFixed(2),
+          pt.stress.seismic.toFixed(2),
+          pt.stress.climate.toFixed(2),
+          pt.stress.energy.toFixed(2),
+          pt.stress.water.toFixed(2),
+          pt.stress.socio.toFixed(2),
+          car.toFixed(2),
+          lcr.toFixed(1),
+          npl.toFixed(2)
+        ].join(',');
+      });
       const csvContent = [headers.join(','), ...rows].join('\n');
       const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
