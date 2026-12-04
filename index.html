@@ -227,8 +227,12 @@
             <span class="w-2 h-2 rounded-full bg-sky-500"></span>
             Başlangıç Şok Parametreleri
           </h2>
-          <span class="text-[11px] font-mono text-sky-500">Dışsal Girdiler</span>
+          <button id="btnFetchLive" class="flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 text-[10px] font-mono font-bold transition" title="USGS (Marmara Sismik) ve Open-Meteo (İklim) canlı verilerini çek">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
+            Canlı Veri Çek
+          </button>
         </div>
+        <div id="liveDataStatus" class="hidden text-[10px] font-mono px-2.5 py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/25 text-sky-700 dark:text-sky-300"></div>
 
         <!-- 1. Marmara Depremi Büyüklüğü -->
         <div class="space-y-1.5">
@@ -886,6 +890,8 @@
       inputDrought: document.getElementById('inputDrought'),
       inputEnergyShock: document.getElementById('inputEnergyShock'),
       inputTemp: document.getElementById('inputTemp'),
+      btnFetchLive: document.getElementById('btnFetchLive'),
+      liveDataStatus: document.getElementById('liveDataStatus'),
       valSeismic: document.getElementById('valSeismic'),
       valDrought: document.getElementById('valDrought'),
       valEnergyShock: document.getElementById('valEnergyShock'),
@@ -1704,6 +1710,64 @@
 
       recalculateAndRender();
     }
+
+    // --- 6C. CANLI VERİ / API ENTEGRASYONU (USGS + Open-Meteo) ---
+    async function fetchLiveData() {
+      el.btnFetchLive.disabled = true;
+      el.liveDataStatus.classList.remove('hidden');
+      el.liveDataStatus.textContent = 'Canlı veriler çekiliyor (USGS Sismik & Open-Meteo İklim)...';
+
+      try {
+        const [seismicRes, meteoRes] = await Promise.all([
+          fetch('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=39.5&maxlatitude=41.5&minlongitude=26.5&maxlongitude=30.5&limit=10&orderby=time'),
+          fetch('https://api.open-meteo.com/v1/forecast?latitude=41.01&longitude=28.97&current=temperature_2m,precipitation&daily=precipitation_sum&timezone=Europe%2FIstanbul')
+        ]);
+
+        let maxMw = 0.0;
+        if (seismicRes.ok) {
+          const sData = await seismicRes.json();
+          const mags = (sData.features || []).map(f => f.properties && f.properties.mag ? f.properties.mag : 0);
+          maxMw = mags.length ? Math.max(...mags) : 0.0;
+        }
+
+        let tempC = 15.0;
+        let precip7d = 10.0;
+        if (meteoRes.ok) {
+          const mData = await meteoRes.json();
+          if (mData.current && typeof mData.current.temperature_2m === 'number') tempC = mData.current.temperature_2m;
+          if (mData.daily && Array.isArray(mData.daily.precipitation_sum)) {
+            precip7d = mData.daily.precipitation_sum.reduce((a, b) => a + (b || 0), 0);
+          }
+        }
+
+        // Fiziksel gözlemleri model girdilerine eşle
+        const estSeismic = maxMw >= 4.0 ? Math.min(7.8, Number(maxMw.toFixed(1))) : 0.0;
+        const estDrought = Math.max(5, Math.min(90, Math.round(45 - precip7d * 1.1)));
+        const estTempAnom = Math.max(1.0, Math.min(4.5, Number((1.2 + Math.max(0, (tempC - 16) * 0.08)).toFixed(1))));
+        const estEnergy = Math.max(5, Math.min(40, Math.round(5 + (estTempAnom - 1.2) * 8)));
+
+        simState.inputs = {
+          seismicMw: estSeismic,
+          droughtPct: estDrought,
+          energyShockPct: estEnergy,
+          tempAnomaly: estTempAnom
+        };
+        el.inputSeismic.value = estSeismic;
+        el.inputDrought.value = estDrought;
+        el.inputEnergyShock.value = estEnergy;
+        el.inputTemp.value = estTempAnom;
+        recalculateAndRender();
+
+        const timeStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        el.liveDataStatus.textContent = `Canlı (${timeStr}): Marmara Max ${maxMw.toFixed(1)} Mw • İstanbul ${tempC.toFixed(1)}°C • 7g Yağış ${precip7d.toFixed(1)}mm`;
+      } catch (err) {
+        el.liveDataStatus.textContent = 'Canlı API erişilemedi (çevrimdışı veya ağ kısıtı). Manuel değerler korunuyor.';
+      } finally {
+        el.btnFetchLive.disabled = false;
+      }
+    }
+
+    el.btnFetchLive.addEventListener('click', fetchLiveData);
 
     // --- 7. ZAMAN OYNATMA KONTROLLERİ ---
     function startPlayback() {
