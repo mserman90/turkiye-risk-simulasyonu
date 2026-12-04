@@ -2473,48 +2473,75 @@
       if (el.activeScenarioBadge) {
         el.activeScenarioBadge.textContent = SCENARIO_LABELS[type] || 'Özel Senaryo';
       }
+
+      // Her senaryo yüklemesinde önceki tüm parametreleri ve seçimleri bazal dengeye sıfırla
+      simState.inputs = {
+        seismicMw: 0.0,
+        droughtPct: 15,
+        energyShockPct: 5,
+        tempAnomaly: 1.4,
+        globalShockPct: 10,
+        cyberShockPct: 5,
+        finShockPct: 10
+      };
+      simState.policies = {
+        polIrrigation: false,
+        polMicrogrid: false,
+        polDecentralize: false,
+        polDesalination: false,
+        polCyberFin: false,
+        polBorderSupply: false,
+        polInfoTrust: false
+      };
+      simState.policyLagDays = 0;
+      simState.expertOverlay = 0;
+      if (el.delphiEcon) el.delphiEcon.value = 0;
+      if (el.delphiInfra) el.delphiInfra.value = 0;
+      if (el.delphiGeo) el.delphiGeo.value = 0;
+      if (el.delphiPol) el.delphiPol.value = 0;
+      if (el.valExpertOverlay) el.valExpertOverlay.textContent = 'Medyan: 0.0 • IQR: 0.0';
+      if (el.liveDataStatus) el.liveDataStatus.classList.add('hidden');
+
       if (type === 'marmara') {
-        simState.inputs = { seismicMw: 7.4, droughtPct: 30, energyShockPct: 35, tempAnomaly: 1.8 };
+        Object.assign(simState.inputs, { seismicMw: 7.4, droughtPct: 30, energyShockPct: 35, tempAnomaly: 1.8 });
         simState.currentDay = 14;
       } else if (type === 'drought2035') {
-        simState.inputs = { seismicMw: 0.0, droughtPct: 78, energyShockPct: 45, tempAnomaly: 2.9 };
+        Object.assign(simState.inputs, { seismicMw: 0.0, droughtPct: 78, energyShockPct: 45, tempAnomaly: 2.9 });
         simState.currentDay = 180;
       } else if (type === 'collapse') {
-        simState.inputs = { seismicMw: 7.5, droughtPct: 82, energyShockPct: 70, tempAnomaly: 3.4 };
+        Object.assign(simState.inputs, { seismicMw: 7.5, droughtPct: 82, energyShockPct: 70, tempAnomaly: 3.4, globalShockPct: 55, finShockPct: 45 });
         simState.currentDay = 90;
       } else if (type === 'izmir') {
-        simState.inputs = { seismicMw: 6.9, droughtPct: 35, energyShockPct: 25, tempAnomaly: 2.2 };
+        Object.assign(simState.inputs, { seismicMw: 6.9, droughtPct: 35, energyShockPct: 25, tempAnomaly: 2.2 });
         simState.currentDay = 14;
       } else if (type === 'anatolia') {
-        simState.inputs = { seismicMw: 0.0, droughtPct: 85, energyShockPct: 20, tempAnomaly: 3.1 };
+        Object.assign(simState.inputs, { seismicMw: 0.0, droughtPct: 85, energyShockPct: 20, tempAnomaly: 3.1 });
         simState.currentDay = 120;
       } else if (type === 'southeast') {
-        simState.inputs = { seismicMw: 6.2, droughtPct: 72, energyShockPct: 50, tempAnomaly: 3.4 };
+        Object.assign(simState.inputs, { seismicMw: 6.2, droughtPct: 72, energyShockPct: 50, tempAnomaly: 3.4 });
         simState.currentDay = 90;
       } else if (type === 'blacksea') {
-        simState.inputs = { seismicMw: 0.0, droughtPct: 10, energyShockPct: 38, tempAnomaly: 2.1 };
+        Object.assign(simState.inputs, { seismicMw: 0.0, droughtPct: 10, energyShockPct: 38, tempAnomaly: 2.1 });
         simState.currentDay = 30;
       } else if (type === 'finshock') {
-        simState.inputs = { seismicMw: 0.0, droughtPct: 25, energyShockPct: 55, tempAnomaly: 1.7 };
+        Object.assign(simState.inputs, { seismicMw: 0.0, droughtPct: 25, energyShockPct: 55, tempAnomaly: 1.7, globalShockPct: 45, finShockPct: 65 });
         simState.currentDay = 45;
       } else if (type === 'stagflation') {
-        simState.inputs = { seismicMw: 0.0, droughtPct: 65, energyShockPct: 48, tempAnomaly: 2.6 };
+        Object.assign(simState.inputs, { seismicMw: 0.0, droughtPct: 65, energyShockPct: 48, tempAnomaly: 2.6, globalShockPct: 40, finShockPct: 45 });
         simState.currentDay = 90;
       } else if (type === 'geopolitics') {
-        simState.inputs = { seismicMw: 0.0, droughtPct: 35, energyShockPct: 68, tempAnomaly: 2.0 };
+        Object.assign(simState.inputs, { seismicMw: 0.0, droughtPct: 35, energyShockPct: 68, tempAnomaly: 2.0, globalShockPct: 55 });
         simState.currentDay = 30;
       } else if (type === 'cyber') {
-        simState.inputs = { seismicMw: 0.0, droughtPct: 15, energyShockPct: 82, tempAnomaly: 1.5 };
+        Object.assign(simState.inputs, { seismicMw: 0.0, droughtPct: 15, energyShockPct: 82, tempAnomaly: 1.5, cyberShockPct: 85 });
         simState.currentDay = 7;
       } else if (type === 'strait') {
-        simState.inputs = { seismicMw: 0.0, droughtPct: 25, energyShockPct: 75, tempAnomaly: 1.9, globalShockPct: 65 };
+        Object.assign(simState.inputs, { seismicMw: 0.0, droughtPct: 25, energyShockPct: 75, tempAnomaly: 1.9, globalShockPct: 65 });
         simState.currentDay = 21;
       } else if (type === 'hybrid') {
-        simState.inputs = { seismicMw: 0.0, droughtPct: 45, energyShockPct: 85, tempAnomaly: 2.3, globalShockPct: 75 };
+        Object.assign(simState.inputs, { seismicMw: 0.0, droughtPct: 45, energyShockPct: 85, tempAnomaly: 2.3, globalShockPct: 75, cyberShockPct: 75, finShockPct: 55 });
         simState.currentDay = 14;
       } else if (type === 'reset') {
-        simState.inputs = { seismicMw: 0.0, droughtPct: 15, energyShockPct: 5, tempAnomaly: 1.4 };
-        simState.policies = { polIrrigation: false, polMicrogrid: false, polDecentralize: false, polDesalination: false };
         simState.currentDay = 0;
       }
 
@@ -2523,11 +2550,14 @@
       el.inputDrought.value = simState.inputs.droughtPct;
       el.inputEnergyShock.value = simState.inputs.energyShockPct;
       el.inputTemp.value = simState.inputs.tempAnomaly;
+      if (el.inputGlobalShock) el.inputGlobalShock.value = simState.inputs.globalShockPct;
+      if (el.inputCyberShock) el.inputCyberShock.value = simState.inputs.cyberShockPct;
+      if (el.inputFinShock) el.inputFinShock.value = simState.inputs.finShockPct;
+      if (el.inputPolicyLag) el.inputPolicyLag.value = simState.policyLagDays;
 
-      el.polIrrigation.checked = simState.policies.polIrrigation;
-      el.polMicrogrid.checked = simState.policies.polMicrogrid;
-      el.polDecentralize.checked = simState.policies.polDecentralize;
-      el.polDesalination.checked = simState.policies.polDesalination;
+      Object.keys(simState.policies).forEach(k => {
+        if (el[k]) el[k].checked = simState.policies[k];
+      });
 
       recalculateAndRender();
     }
