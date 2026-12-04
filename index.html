@@ -1457,6 +1457,18 @@
         checkThreshold(day, 'socio_crit', S.socio, 76, 'crit', 'VAROLUŞSAL KRİZ: Marmara-Anadolu lojistik hattı kilitlendi, kitlesel iç göç dalgası başladı.');
         checkThreshold(day, 'res_collapse', 100 - resilience, 78, 'crit', 'SİSTEMİK KİLİTLENME: Çoklu kriz etkileşimi devletin kurumsal müdahale kapasitesini aştı.');
 
+        // CSE Bankacılık Stres Testi Eşik Kontrolleri
+        const lagOkDay = day >= simState.policyLagDays;
+        const finBufDay = (lagOkDay && pol.polCyberFin) ? 0.68 : 1.0;
+        const panBufDay = (lagOkDay && pol.polInfoTrust) ? 0.72 : 1.0;
+        const gShDay = simState.inputs.globalShockPct || 0;
+        const fShDay = simState.inputs.finShockPct || 0;
+        const nplDay = Math.min(28, 2.1 + (S.socio * 0.12 + S.energy * 0.04 + gShDay * 0.03 + fShDay * 0.08) * finBufDay);
+        const carDay = Math.max(4.5, 17.5 - (nplDay - 2.1) * 0.48 - ((gShDay + fShDay) * 0.02 * finBufDay));
+        const lcrDay = Math.max(45, 145 - (S.socio * 0.55 + gShDay * 0.30 + fShDay * 0.35) * finBufDay * panBufDay);
+        checkThreshold(day, 'cse_lcr_crit', 100 - lcrDay, 0.1, 'crit', 'CSE LİKİDİTE KRİZİ: Bankacılık LCR oranı %100 yasal sınırının altına düştü; TCMB LOLR devrede.');
+        checkThreshold(day, 'cse_car_crit', 12 - carDay, 0.1, 'crit', 'CSE SERMAYE İHLALİ: Bankacılık CAR oranı %12.0 Basel/BDDK sınırının altına indi.');
+
         // Bir sonraki gün (t + 1) için diferansiyel güncelleme
         const recScale = simState.calibration.recoveryScale;
         // 1. Sismik şok: Omori Yasası (K / (t + c)^p) ile artçı sönümlenmesi + fiziksel yıkım tortusu
@@ -1907,7 +1919,7 @@
           const badgeClass = isCrit ? 'bg-rose-500 text-white' : 'bg-amber-500 text-slate-950';
           const highlight = idx === visibleEvents.length - 1 ? 'ring-1 ring-sky-400/60' : '';
           return `
-            <div class="shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-xl border ${borderClass} ${highlight} whitespace-nowrap">
+            <div onclick="stopPlayback();updateUIForDay(${ev.day});" title="${ev.day}. güne atlamak için tıklayın" class="cursor-pointer shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-xl border ${borderClass} ${highlight} whitespace-nowrap hover:opacity-90">
               <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${badgeClass}">${ev.day}. GÜN</span>
               <span class="text-[11px] text-slate-700 dark:text-slate-200">${ev.msg}</span>
             </div>
