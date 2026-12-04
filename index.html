@@ -2247,7 +2247,16 @@
         const lastPt = simState.timeline[simState.timeline.length - 1];
         const r365 = lastPt.metrics.resilience.toFixed(1);
         const cvar = (lastPt.metrics.resilienceCVaR95 || 0).toFixed(1);
-        el.exerciseDebrief.textContent = `${el.selectRole.value} • 365.G Dayanıklılık: ${r365} | CVaR %95: ${cvar}`;
+        const lagOk365 = 365 >= simState.policyLagDays;
+        const finBuf365 = (lagOk365 && simState.policies.polCyberFin) ? 0.68 : 1.0;
+        const panBuf365 = (lagOk365 && simState.policies.polInfoTrust) ? 0.72 : 1.0;
+        const gSh = simState.inputs.globalShockPct || 0;
+        const fSh = simState.inputs.finShockPct || 0;
+        const npl365 = Math.min(28, 2.1 + (lastPt.stress.socio * 0.12 + lastPt.stress.energy * 0.04 + gSh * 0.03 + fSh * 0.08) * finBuf365);
+        const car365 = Math.max(4.5, 17.5 - (npl365 - 2.1) * 0.48 - ((gSh + fSh) * 0.02 * finBuf365));
+        const lcr365 = Math.max(45, 145 - (lastPt.stress.socio * 0.55 + gSh * 0.30 + fSh * 0.35) * finBuf365 * panBuf365);
+        const cseOk = (car365 >= 12 && lcr365 >= 100) ? 'Finans: SAĞLAM' : 'Finans: İHLAL';
+        el.exerciseDebrief.textContent = `${el.selectRole.value} (-10g Hız Bonusu) • 365.G: ${r365} | CVaR: ${cvar} | ${cseOk}`;
       }
       el.valPolicyLag.textContent = simState.policyLagDays === 0 ? '0. Gün (Anında)' : `${simState.policyLagDays}. Gün`;
 
