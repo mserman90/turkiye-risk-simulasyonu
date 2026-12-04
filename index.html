@@ -338,7 +338,7 @@
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             Stratejik Dayanıklılık Müdahaleleri
           </h2>
-          <span id="activePolicyCount" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold">0/4 Aktif</span>
+          <span id="activePolicyCount" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold">0/6 Aktif</span>
         </div>
         <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">
           Aşağıdaki yapısal reformları aktifleştirerek kaskat yayılım katsayılarını sönümleyin:
@@ -383,7 +383,7 @@
             <input type="checkbox" id="polDecentralize" class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 accent-emerald-500" />
             <div class="flex-1">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold">Marmara Sanayi Desantralizasyonu</span>
+                <span class="text-xs font-bold">Bölgesel Sanayi Desantralizasyonu</span>
                 <span class="text-[10px] font-mono text-emerald-500">-50% Tekil Hata Riski</span>
               </div>
               <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Stratejik üretim, veri merkezi ve lojistik düğümlerini İç Anadolu havzasına dağıtır.</p>
@@ -399,6 +399,30 @@
                 <span class="text-[10px] font-mono text-emerald-500">+35% Hidrolik Tampon</span>
               </div>
               <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Metropoller için deniz suyu arıtma ve atık su geri kazanım tesislerini devreye alır.</p>
+            </div>
+          </label>
+
+          <!-- Müdahale 5 -->
+          <label class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 bg-slate-50/60 dark:bg-slate-850/60 cursor-pointer transition">
+            <input type="checkbox" id="polCyberFin" class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 accent-emerald-500" />
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">Siber Savunma &amp; Finansal Tampon</span>
+                <span class="text-[10px] font-mono text-emerald-500">-35% Siber/Finansal Şok</span>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Kritik şebeke/ödeme sistemlerinde siber izolasyon ve acil likidite tamponu sağlar.</p>
+            </div>
+          </label>
+
+          <!-- Müdahale 6 -->
+          <label class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 bg-slate-50/60 dark:bg-slate-850/60 cursor-pointer transition">
+            <input type="checkbox" id="polBorderSupply" class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 accent-emerald-500" />
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">Stratejik Stok &amp; Sınır Yönetimi</span>
+                <span class="text-[10px] font-mono text-emerald-500">-30% Göç/Tedarik Baskısı</span>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Jeopolitik ve tedarik krizlerinde ulusal gıda/enerji rezervlerini ve sınır kapasitesini korur.</p>
             </div>
           </label>
         </div>
@@ -943,7 +967,9 @@
         polIrrigation: false,
         polMicrogrid: false,
         polDecentralize: false,
-        polDesalination: false
+        polDesalination: false,
+        polCyberFin: false,
+        polBorderSupply: false
       },
       policyLagDays: 0,
       // Önceden hesaplanmış 366 günlük zaman serisi (0..365)
@@ -981,6 +1007,8 @@
       polMicrogrid: document.getElementById('polMicrogrid'),
       polDecentralize: document.getElementById('polDecentralize'),
       polDesalination: document.getElementById('polDesalination'),
+      polCyberFin: document.getElementById('polCyberFin'),
+      polBorderSupply: document.getElementById('polBorderSupply'),
       activePolicyCount: document.getElementById('activePolicyCount'),
       inputPolicyLag: document.getElementById('inputPolicyLag'),
       valPolicyLag: document.getElementById('valPolicyLag'),
@@ -1165,18 +1193,18 @@
         S.climate += (targetClimate - S.climate) * 0.05;
 
         // 3. Enerji & Şebeke dinamiği (dış şok + kaskat gelen - onarım)
-        const energyRecovery = pol.polMicrogrid ? 0.048 : 0.026;
+        const energyRecovery = (pol.polMicrogrid ? 0.048 : 0.026) + (pol.polCyberFin && day >= simState.policyLagDays ? 0.012 : 0);
         const targetEnergyBase = energyShockPct * 0.85;
         S.energy = S.energy + incomingCascade.energy + (targetEnergyBase - S.energy) * 0.04 - (S.energy * energyRecovery * 0.45);
         S.energy = Math.max(0, Math.min(100, S.energy));
 
         // 4. Hidroloji & Tarım dinamiği (yavaş birikir, yavaş iyileşir - yüksek atalet)
-        const waterRecovery = (pol.polIrrigation ? 0.022 : 0.008) + (pol.polDesalination ? 0.015 : 0);
+        const waterRecovery = (pol.polIrrigation ? 0.022 : 0.008) + (pol.polDesalination ? 0.015 : 0) + (pol.polBorderSupply && day >= simState.policyLagDays ? 0.008 : 0);
         S.water = S.water + incomingCascade.water * 0.85 - (S.water * waterRecovery);
         S.water = Math.max(0, Math.min(100, S.water));
 
         // 5. Sosyo-Ekonomi & Tedarik Zinciri (tüm krizlerin birikimli sonucu)
-        const socioRecovery = pol.polDecentralize ? 0.032 : 0.016;
+        const socioRecovery = (pol.polDecentralize ? 0.032 : 0.016) + ((pol.polCyberFin && day >= simState.policyLagDays) ? 0.012 : 0) + ((pol.polBorderSupply && day >= simState.policyLagDays) ? 0.010 : 0);
         S.socio = S.socio + incomingCascade.socio * 0.90 - (S.socio * socioRecovery);
         S.socio = Math.max(0, Math.min(100, S.socio));
       }
@@ -1683,7 +1711,7 @@
       el.valTemp.textContent = `+${simState.inputs.tempAnomaly.toFixed(1)} °C`;
 
       const activePolCount = Object.values(simState.policies).filter(Boolean).length;
-      el.activePolicyCount.textContent = `${activePolCount}/4 Aktif`;
+      el.activePolicyCount.textContent = `${activePolCount}/6 Aktif`;
       el.valPolicyLag.textContent = simState.policyLagDays === 0 ? '0. Gün (Anında)' : `${simState.policyLagDays}. Gün`;
 
       computeFullSimulation();
@@ -2030,7 +2058,7 @@
     });
 
     // Politika Checkbox dinleyicileri
-    ['polIrrigation', 'polMicrogrid', 'polDecentralize', 'polDesalination'].forEach(key => {
+    ['polIrrigation', 'polMicrogrid', 'polDecentralize', 'polDesalination', 'polCyberFin', 'polBorderSupply'].forEach(key => {
       el[key].addEventListener('change', (e) => {
         simState.policies[key] = e.target.checked;
         recalculateAndRender();
