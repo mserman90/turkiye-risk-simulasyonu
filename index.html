@@ -1693,22 +1693,45 @@
       el.inspRiskBadge.style.color = col.stroke;
       el.inspDesc.textContent = node.desc;
 
-      // Bu düğümden çıkan aktif kaskat etkilerini listele
+      // Bu düğüme gelen ve düğümden çıkan aktif kaskat etkilerini listele
+      const lagOk = simState.currentDay >= simState.policyLagDays;
+      const incoming = EDGES_META.filter(e => e.to === node.id);
       const outgoing = EDGES_META.filter(e => e.from === node.id);
-      let linksHtml = '<div class="font-bold text-slate-600 dark:text-slate-300 mb-0.5">Kaskat Tetikleme Çıktıları:</div>';
-      outgoing.forEach(e => {
-        const targetNode = NODES_META.find(n => n.id === e.to);
-        const flow = dayData.edgeFlows[`${e.from}->${e.to}`] || 0;
-        const isDamped = simState.currentDay >= simState.policyLagDays && simState.policies[e.policy];
-        linksHtml += `
-          <div class="flex justify-between items-center">
-            <span>→ ${targetNode.label} (${e.label})</span>
-            <span class="${flow > 25 ? 'text-rose-500 font-bold' : 'text-slate-400'}">
-              +${flow.toFixed(1)}% ${isDamped ? '🛡️' : ''}
-            </span>
-          </div>
-        `;
-      });
+      let linksHtml = '';
+      if (incoming.length > 0) {
+        linksHtml += '<div class="font-bold text-slate-600 dark:text-slate-300 mb-0.5">Gelen Kaskat Baskıları:</div>';
+        incoming.forEach(e => {
+          const srcNode = NODES_META.find(n => n.id === e.from);
+          const flow = dayData.edgeFlows[`${e.from}->${e.to}`] || 0;
+          const extraDamp = (e.to === 'socio' && (simState.policies.polInfoTrust || simState.policies.polBorderSupply)) || (e.to === 'energy' && simState.policies.polCyberFin);
+          const isDamped = lagOk && (simState.policies[e.policy] || extraDamp);
+          linksHtml += `
+            <div class="flex justify-between items-center">
+              <span>← ${srcNode.label} (${e.label})</span>
+              <span class="${flow > 25 ? 'text-rose-500 font-bold' : 'text-slate-400'}">
+                +${flow.toFixed(1)}% ${isDamped ? '🛡️' : ''}
+              </span>
+            </div>
+          `;
+        });
+      }
+      if (outgoing.length > 0) {
+        linksHtml += '<div class="font-bold text-slate-600 dark:text-slate-300 mt-1.5 mb-0.5">Giden Kaskat Çıktıları:</div>';
+        outgoing.forEach(e => {
+          const targetNode = NODES_META.find(n => n.id === e.to);
+          const flow = dayData.edgeFlows[`${e.from}->${e.to}`] || 0;
+          const extraDamp = (e.to === 'socio' && (simState.policies.polInfoTrust || simState.policies.polBorderSupply)) || (e.to === 'energy' && simState.policies.polCyberFin);
+          const isDamped = lagOk && (simState.policies[e.policy] || extraDamp);
+          linksHtml += `
+            <div class="flex justify-between items-center">
+              <span>→ ${targetNode.label} (${e.label})</span>
+              <span class="${flow > 25 ? 'text-rose-500 font-bold' : 'text-slate-400'}">
+                +${flow.toFixed(1)}% ${isDamped ? '🛡️' : ''}
+              </span>
+            </div>
+          `;
+        });
+      }
       el.inspLinks.innerHTML = linksHtml;
     }
 
