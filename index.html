@@ -675,7 +675,7 @@
           </div>
         </div>
         <div class="relative flex-1 min-h-[200px] w-full" id="chartContainer">
-          <canvas id="timelineCanvas" class="w-full h-full block rounded-lg"></canvas>
+          <canvas id="timelineCanvas" class="w-full h-full block rounded-lg cursor-crosshair"></canvas>
         </div>
         <div id="sensitivityBar" class="mt-2 pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-500 dark:text-slate-400">
           <span>Duyarlılık: <strong id="topDriverText" class="text-sky-600 dark:text-sky-400">Hesaplanıyor...</strong></span>
@@ -2969,6 +2969,14 @@
     el.timelineCanvas.addEventListener('mouseleave', () => {
       const readout = document.getElementById('chartHoverReadout');
       if (readout) readout.textContent = '';
+    });
+    el.timelineCanvas.addEventListener('click', (e) => {
+      const rect = el.timelineCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const plotW = rect.width - 34 - 16;
+      const day = Math.max(0, Math.min(365, Math.round(((x - 34) / plotW) * 365)));
+      stopPlayback();
+      updateUIForDay(day);
     });
 
     // Pencere yeniden boyutlandırıldığında Canvas grafiğini yeniden çiz
