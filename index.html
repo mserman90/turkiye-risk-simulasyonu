@@ -2781,8 +2781,39 @@
       if (el.activeScenarioBadge) el.activeScenarioBadge.textContent = 'Paylaşılan Senaryo';
     }
 
+    function applyInteractiveTooltips() {
+      const tips = {
+        inputSeismic: 'Bölgesel deprem büyüklüğünü (0.0 - 7.8 Mw) ayarlamak için kaydırın',
+        inputDrought: 'Hidrolojik kuraklık şiddetini (%0 - %100) ayarlamak için kaydırın',
+        inputEnergyShock: 'Enerji arz veya şebeke kesintisi oranını (%0 - %100) ayarlamak için kaydırın',
+        inputTemp: 'Bölgesel sıcaklık anomalisini (+1.0°C - +4.5°C) ayarlamak için kaydırın',
+        inputGlobalShock: 'Küresel emtia, kur ve dış ticaret şokunu (%0 - %100) ayarlamak için kaydırın',
+        delphiEcon: 'Ekonomist uzman puanı (-15: Olumlu / +15: Ekstrem Risk)',
+        delphiInfra: 'Altyapı & Enerji uzmanı puanı (-15: Olumlu / +15: Ekstrem Risk)',
+        delphiGeo: 'Sismolog & İklimbilimci puanı (-15: Olumlu / +15: Ekstrem Risk)',
+        delphiPol: 'Jeopolitik & Güvenlik uzmanı puanı (-15: Olumlu / +15: Ekstrem Risk)',
+        selectRole: 'CSER Tatbikat Modu için karar alıcı rolünüzü seçin',
+        polIrrigation: 'Tarımsal basınçlı sulama dönüşümünü aç/kapat',
+        polMicrogrid: 'Merkeziyetsiz mikro şebekeler ve batarya depolamayı aç/kapat',
+        polDecentralize: 'Bölgesel sanayi desantralizasyonunu aç/kapat',
+        polDesalination: 'Stratejik su rezervi ve arıtma ağını aç/kapat',
+        polCyberFin: 'Siber savunma ve finansal likidite tamponunu aç/kapat',
+        polBorderSupply: 'Stratejik gıda/enerji stoku ve sınır yönetimini aç/kapat',
+        polInfoTrust: 'Stratejik iletişim ve toplumsal panik önleme protokolünü aç/kapat',
+        btnLoadBacktestScenario: 'Seçili tarihsel kriz parametrelerini ana simülasyona yükler'
+      };
+      Object.entries(tips).forEach(([id, text]) => {
+        const node = document.getElementById(id);
+        if (node && !node.title) node.title = text;
+      });
+      document.querySelectorAll('button[onclick^="applyScenario"]').forEach(btn => {
+        if (!btn.title) btn.title = 'Bu hazır kriz senaryosunu tek tıkla yüklemek için tıklayın';
+      });
+    }
+
     // Başlangıç Yüklemesi
     document.addEventListener('DOMContentLoaded', () => {
+      applyInteractiveTooltips();
       loadScenarioFromHash();
       recalculateAndRender();
       if ('serviceWorker' in navigator) {
