@@ -97,3 +97,11 @@ Deterministik temel yörüngeye ek olarak, kaskat ağırlıkları ve toparlanma 
 - Lenton, T. M., Held, H., Kriegler, E., Hall, J. W., Lucht, W., Rahmstorf, S., & Schellnhuber, H. J. (2008). Tipping elements in the Earth's climate system. *Proceedings of the National Academy of Sciences*, *105*(6), 1786–1793. https://doi.org/10.1073/pnas.0705414105
 - Rinaldi, S. M., Peerenboom, J. P., & Kelly, T. K. (2001). Identifying, understanding, and analyzing critical infrastructure interdependencies. *IEEE Control Systems Magazine*, *21*(6), 11–25. https://doi.org/10.1109/37.969131
 - Sterman, J. D. (2000). *Business dynamics: Systems thinking and modeling for a complex world*. Irwin/McGraw-Hill.
+
+---
+
+## 8. Yasal Uyarılar ve Sorumluluk Reddi
+
+1. **Bilimsel ve Eğitsel Amaç:** Bu uygulama yalnızca akademik araştırma, eğitim ve senaryo analizi (*what-if*) amacıyla hazırlanmış deneysel bir karar destek aracıdır. Kesin bir gelecek tahmini, resmi afet uyarısı veya yatırım/finansal tavsiye niteliği taşımaz.
+2. **Veri ve Model Sınırlılıkları:** Modeldeki katsayılar, Leontief Girdi-Çıktı matrisi, CSE bankacılık stres testi göstergeleri ve 81 il maruziyet ağırlıkları analitik yaklaşımlardır. Canlı API verileri üçüncü taraf açık kaynaklardan (USGS, Open-Meteo, open.er-api.com) çekilir; kesintisizlik veya mutlak doğruluk garanti edilmez.
+3. **Sorumluluk Reddi:** Uygulamanın çıktılarından doğabilecek doğrudan veya dolaylı hiçbir maddi, finansal, kurumsal ya da operasyonel karardan geliştirici veya katkıda bulunanlar sorumlu tutulamaz. Resmi kararlar için AFAD, Kandilli, TCMB, BDDK, DSİ ve TEİAŞ gibi yetkili kurumların verileri esas alınmalıdır.
