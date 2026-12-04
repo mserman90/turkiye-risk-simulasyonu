@@ -1234,24 +1234,27 @@
 
         // Bir sonraki gün (t + 1) için diferansiyel güncelleme
         const recScale = simState.calibration.recoveryScale;
-        // 1. Sismik şok zamanla artçı azalması yaşar ama fiziksel yıkım tortusu kalır
-        const seismicDecay = (pol.polDecentralize ? 0.018 : 0.011) * recScale;
-        S.seismic = Math.max(baseSeismicStress * 0.18, S.seismic * (1 - seismicDecay));
+        // 1. Sismik şok: Omori Yasası (K / (t + c)^p) ile artçı sönümlenmesi + fiziksel yıkım tortusu
+        const omoriFactor = baseSeismicStress > 0 ? Math.pow(1.5 / (day + 1.5), 0.35 * recScale) : 0;
+        const seismicFloor = baseSeismicStress * (pol.polDecentralize ? 0.14 : 0.22);
+        S.seismic = Math.max(seismicFloor, baseSeismicStress * omoriFactor);
 
         // 2. İklim/Kuraklık mevsimsel döngü ile birleşir (yaz aylarında zirve yapar)
         const seasonalWave = Math.sin((day / 365) * Math.PI) * (droughtPct * 0.14);
         const targetClimate = Math.min(100, baseClimateStress + seasonalWave);
         S.climate += (targetClimate - S.climate) * 0.05;
 
-        // 3. Enerji & Şebeke dinamiği (dış şok + kaskat gelen - onarım)
+        // 3. Enerji & Şebeke dinamiği (yaz/kış pik talep mevsimselliği + dış şok + kaskat - onarım)
+        const energySeasonal = Math.abs(Math.cos((day / 365) * Math.PI * 2)) * 2.2;
         const energyRecovery = ((pol.polMicrogrid ? 0.048 : 0.026) + (pol.polCyberFin && day >= simState.policyLagDays ? 0.012 : 0)) * recScale;
-        const targetEnergyBase = energyShockPct * 0.85;
+        const targetEnergyBase = energyShockPct * 0.85 + energySeasonal;
         S.energy = S.energy + incomingCascade.energy + (targetEnergyBase - S.energy) * 0.04 - (S.energy * energyRecovery * 0.45);
         S.energy = Math.max(0, Math.min(100, S.energy));
 
-        // 4. Hidroloji & Tarım dinamiği (yavaş birikir, yavaş iyileşir - yüksek atalet)
+        // 4. Hidroloji & Tarım dinamiği (Nisan-Ağustos sulama/hasat takvimi + yüksek atalet)
+        const harvestLoad = (day >= 90 && day <= 240) ? 0.35 * Math.sin(((day - 90) / 150) * Math.PI) : 0;
         const waterRecovery = ((pol.polIrrigation ? 0.022 : 0.008) + (pol.polDesalination ? 0.015 : 0) + (pol.polBorderSupply && day >= simState.policyLagDays ? 0.008 : 0)) * recScale;
-        S.water = S.water + incomingCascade.water * 0.85 - (S.water * waterRecovery);
+        S.water = S.water + incomingCascade.water * 0.85 + harvestLoad - (S.water * waterRecovery);
         S.water = Math.max(0, Math.min(100, S.water));
 
         // 5. Sosyo-Ekonomi & Tedarik Zinciri (tüm krizlerin birikimli sonucu)
