@@ -396,13 +396,30 @@
           <input id="inputPolicyLag" type="range" min="0" max="90" step="5" value="0" class="w-full" title="Politikaların krizden kaç gün sonra devreye gireceğini belirler" />
         </div>
 
-        <!-- Analist Nitel Risk Primi (Expert Judgment Overlay) -->
-        <div class="mb-3 p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 space-y-1">
-          <div class="flex justify-between text-[11px]">
-            <span class="font-semibold text-indigo-700 dark:text-indigo-300">Analist Nitel Risk Primi (Overlay)</span>
-            <span id="valExpertOverlay" class="font-mono font-bold text-indigo-500">0.0 Puan</span>
+        <!-- İsviçre CaSUS / Delphi Çoklu Uzman Konsensüs Paneli -->
+        <div class="mb-3 p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 space-y-2">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-semibold text-indigo-700 dark:text-indigo-300">CaSUS / Delphi Uzman Paneli</span>
+            <span id="valExpertOverlay" class="font-mono font-bold text-indigo-500">Medyan: 0.0 • IQR: 0.0</span>
           </div>
-          <input id="inputExpertOverlay" type="range" min="-15" max="15" step="0.5" value="0" class="w-full" title="Saha analisti nitel değerlendirme düzeltmesi (-15: Olumlu / +15: Ekstrem Risk)" />
+          <div class="grid grid-cols-2 gap-1.5 text-[10px] font-mono">
+            <label class="flex items-center justify-between bg-white/60 dark:bg-slate-900/60 px-2 py-1 rounded-lg">
+              <span>Ekonomist</span>
+              <input id="delphiEcon" type="number" min="-15" max="15" step="0.5" value="0" class="w-12 text-right bg-transparent font-bold focus:outline-none" />
+            </label>
+            <label class="flex items-center justify-between bg-white/60 dark:bg-slate-900/60 px-2 py-1 rounded-lg">
+              <span>Altyapı</span>
+              <input id="delphiInfra" type="number" min="-15" max="15" step="0.5" value="0" class="w-12 text-right bg-transparent font-bold focus:outline-none" />
+            </label>
+            <label class="flex items-center justify-between bg-white/60 dark:bg-slate-900/60 px-2 py-1 rounded-lg">
+              <span>Sismik/İklim</span>
+              <input id="delphiGeo" type="number" min="-15" max="15" step="0.5" value="0" class="w-12 text-right bg-transparent font-bold focus:outline-none" />
+            </label>
+            <label class="flex items-center justify-between bg-white/60 dark:bg-slate-900/60 px-2 py-1 rounded-lg">
+              <span>Jeopolitik</span>
+              <input id="delphiPol" type="number" min="-15" max="15" step="0.5" value="0" class="w-12 text-right bg-transparent font-bold focus:outline-none" />
+            </label>
+          </div>
         </div>
 
         <div class="space-y-2.5 flex-1">
@@ -1125,7 +1142,10 @@
       activePolicyCount: document.getElementById('activePolicyCount'),
       inputPolicyLag: document.getElementById('inputPolicyLag'),
       valPolicyLag: document.getElementById('valPolicyLag'),
-      inputExpertOverlay: document.getElementById('inputExpertOverlay'),
+      delphiEcon: document.getElementById('delphiEcon'),
+      delphiInfra: document.getElementById('delphiInfra'),
+      delphiGeo: document.getElementById('delphiGeo'),
+      delphiPol: document.getElementById('delphiPol'),
       valExpertOverlay: document.getElementById('valExpertOverlay'),
       // Metrics
       metricResilience: document.getElementById('metricResilience'),
@@ -1333,14 +1353,18 @@
         S.socio = Math.max(0, Math.min(100, S.socio));
       }
 
-      // Monte Carlo Belirsizlik Bandı (P10 - P90, 40 stokastik koşu)
+      // Quasi-Monte Carlo (Halton Dizisi) Belirsizlik Bandı (P10 - P90, 40 koşu)
+      const halton = (index, base) => {
+        let f = 1, r = 0, i = index;
+        while (i > 0) { f /= base; r += f * (i % base); i = Math.floor(i / base); }
+        return r;
+      };
+      const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47];
       const mcRuns = 40;
       const mcResilience = Array.from({ length: 366 }, () => []);
       for (let r = 0; r < mcRuns; r++) {
-        // Deterministik tekrarlanabilirlik için basit LCG/sinüs tabanlı gürültü (OOS hata dağılımına kalibre)
-        const seed = (r + 1) * 13.37;
         const jitterAmp = simState.calibration.oosErrorScale || 0.14;
-        const jitter = (idx) => 1 + jitterAmp * Math.sin(seed * (idx + 1.7));
+        const jitter = (idx) => 1 + jitterAmp * (2 * halton(r + 1, primes[idx % primes.length]) - 1);
         let mS = {
           seismic: baseSeismicStress,
           climate: baseClimateStress,
@@ -1826,15 +1850,21 @@
         provincesInitialized = true;
       }
 
+      const EXPOSURE_WEIGHTS = {
+        'İstanbul': 4.2, 'Ankara': 2.8, 'İzmir': 2.5, 'Kocaeli': 2.4, 'Bursa': 2.2,
+        'Antalya': 1.9, 'Adana': 1.8, 'Konya': 1.7, 'Gaziantep': 1.7, 'Mersin': 1.6
+      };
       PROVINCES_81.forEach(([name, reg], idx) => {
-        const val = Math.max(0, Math.min(100, getProvinceStress(reg, stress)));
+        const hazard = Math.max(0, Math.min(100, getProvinceStress(reg, stress)));
+        const expW = EXPOSURE_WEIGHTS[name] || 1.0;
+        const exposedRisk = Math.min(100, hazard * (0.85 + expW * 0.08));
         const circle = el.turkeyProvincesSvg.querySelector(`[data-prov="${idx}"]`);
         if (!circle) return;
-        const color = val >= 65 ? '#f43f5e' : val >= 35 ? '#f59e0b' : '#10b981';
+        const color = exposedRisk >= 65 ? '#f43f5e' : exposedRisk >= 35 ? '#f59e0b' : '#10b981';
         circle.setAttribute('fill', color);
-        circle.parentElement.dataset.val = val.toFixed(0);
+        circle.parentElement.dataset.val = `${hazard.toFixed(0)} (Maruziyet ×${expW.toFixed(1)})`;
         const titleEl = circle.querySelector('title');
-        if (titleEl) titleEl.textContent = `${name} • Stres: %${val.toFixed(0)}`;
+        if (titleEl) titleEl.textContent = `${name} • Stres: %${hazard.toFixed(0)} | Maruziyet: ×${expW.toFixed(1)}`;
       });
     }
 
@@ -2458,10 +2488,21 @@
       simState.policyLagDays = parseInt(e.target.value, 10);
       recalculateAndRender();
     });
-    el.inputExpertOverlay.addEventListener('input', (e) => {
-      simState.expertOverlay = parseFloat(e.target.value);
-      el.valExpertOverlay.textContent = `${simState.expertOverlay > 0 ? '+' : ''}${simState.expertOverlay.toFixed(1)} Puan`;
+    function updateDelphiConsensus() {
+      const vals = [
+        parseFloat(el.delphiEcon.value) || 0,
+        parseFloat(el.delphiInfra.value) || 0,
+        parseFloat(el.delphiGeo.value) || 0,
+        parseFloat(el.delphiPol.value) || 0
+      ].sort((a, b) => a - b);
+      const median = (vals[1] + vals[2]) / 2;
+      const iqr = vals[3] - vals[0];
+      simState.expertOverlay = median;
+      el.valExpertOverlay.textContent = `Medyan: ${median > 0 ? '+' : ''}${median.toFixed(1)} • IQR: ${iqr.toFixed(1)}`;
       recalculateAndRender();
+    }
+    [el.delphiEcon, el.delphiInfra, el.delphiGeo, el.delphiPol].forEach(inp => {
+      inp.addEventListener('input', updateDelphiConsensus);
     });
 
     // Metodoloji Modal Kontrolü
