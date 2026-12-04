@@ -217,6 +217,22 @@
             <div class="text-xs font-bold text-purple-600 dark:text-purple-400 group-hover:translate-x-0.5 transition-transform">Tam Sistemik Çöküş</div>
             <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Çoklu Eşzamanlı Varoluşsal Şok</div>
           </button>
+          <button onclick="applyScenario('izmir')" class="p-2.5 rounded-xl border border-orange-500/30 bg-orange-500/10 hover:bg-orange-500/20 text-left transition group">
+            <div class="text-xs font-bold text-orange-600 dark:text-orange-400 group-hover:translate-x-0.5 transition-transform">Ege / İzmir Sismik &amp; Isı</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">6.9 Mw Deprem + Kıyı/Enerji</div>
+          </button>
+          <button onclick="applyScenario('anatolia')" class="p-2.5 rounded-xl border border-yellow-500/30 bg-yellow-500/10 hover:bg-yellow-500/20 text-left transition group">
+            <div class="text-xs font-bold text-yellow-600 dark:text-yellow-400 group-hover:translate-x-0.5 transition-transform">İç Anadolu / Konya</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">%85 Kuraklık + Tarım Krizi</div>
+          </button>
+          <button onclick="applyScenario('southeast')" class="p-2.5 rounded-xl border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-left transition group">
+            <div class="text-xs font-bold text-red-600 dark:text-red-400 group-hover:translate-x-0.5 transition-transform">Güneydoğu / Fırat-Dicle</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">+3.4°C + HES &amp; Baraj Stresi</div>
+          </button>
+          <button onclick="applyScenario('blacksea')" class="p-2.5 rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-left transition group">
+            <div class="text-xs font-bold text-sky-600 dark:text-sky-400 group-hover:translate-x-0.5 transition-transform">Karadeniz / Altyapı Şoku</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">%38 Şebeke &amp; Lojistik Kesinti</div>
+          </button>
           <button onclick="applyScenario('reset')" class="p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-left transition group">
             <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform">Sıfırla / Normal Durum</div>
             <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Bazal Denge Parametreleri</div>
@@ -1766,6 +1782,18 @@
       } else if (type === 'collapse') {
         simState.inputs = { seismicMw: 7.5, droughtPct: 82, energyShockPct: 70, tempAnomaly: 3.4 };
         simState.currentDay = 90;
+      } else if (type === 'izmir') {
+        simState.inputs = { seismicMw: 6.9, droughtPct: 35, energyShockPct: 25, tempAnomaly: 2.2 };
+        simState.currentDay = 14;
+      } else if (type === 'anatolia') {
+        simState.inputs = { seismicMw: 0.0, droughtPct: 85, energyShockPct: 20, tempAnomaly: 3.1 };
+        simState.currentDay = 120;
+      } else if (type === 'southeast') {
+        simState.inputs = { seismicMw: 6.2, droughtPct: 72, energyShockPct: 50, tempAnomaly: 3.4 };
+        simState.currentDay = 90;
+      } else if (type === 'blacksea') {
+        simState.inputs = { seismicMw: 0.0, droughtPct: 10, energyShockPct: 38, tempAnomaly: 2.1 };
+        simState.currentDay = 30;
       } else if (type === 'reset') {
         simState.inputs = { seismicMw: 0.0, droughtPct: 15, energyShockPct: 5, tempAnomaly: 1.4 };
         simState.policies = { polIrrigation: false, polMicrogrid: false, polDecentralize: false, polDesalination: false };
